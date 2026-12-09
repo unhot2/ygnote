@@ -18,6 +18,13 @@ export default function Home() {
         디비전 시뮬레이터
         <span aria-hidden>🟧</span>
       </Link>
+      <Link
+        href="/dev"
+        className="flex h-14 items-center justify-center gap-2 rounded-full bg-slate-900 px-8 text-lg font-medium text-white transition-colors hover:bg-slate-700"
+      >
+        개발자 노트
+        <span aria-hidden>📘</span>
+      </Link>
     </main>
   );
 }

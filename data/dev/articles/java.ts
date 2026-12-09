@@ -9,6 +9,8 @@ import { JAVA_JVM_ARTICLES } from "./java-jvm";
 import { JAVA_CONCURRENCY_ARTICLES } from "./java-concurrency";
 import { JAVA_SPRING_CORE_ARTICLES } from "./java-spring-core";
 import { JAVA_SPRING_WEB_ARTICLES } from "./java-spring-web";
+import { JAVA_DATA_ARTICLES } from "./java-data";
+import { JAVA_TEST_ARTICLES } from "./java-test";
 import { JAVA_VERSION_ARTICLES } from "./java-versions";
 
 export const JAVA_ARTICLES: Record<string, Article> = {
@@ -23,6 +25,8 @@ export const JAVA_ARTICLES: Record<string, Article> = {
   ...JAVA_CONCURRENCY_ARTICLES,
   ...JAVA_SPRING_CORE_ARTICLES,
   ...JAVA_SPRING_WEB_ARTICLES,
+  ...JAVA_DATA_ARTICLES,
+  ...JAVA_TEST_ARTICLES,
   "Heap과 Stack": {
     summary: "객체는 Heap에, 메서드 호출 정보와 지역 변수는 스레드마다 하나씩 있는 Stack에 저장된다.",
     level: "기초",

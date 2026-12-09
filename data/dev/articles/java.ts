@@ -2,6 +2,7 @@ import type { Article } from "../types";
 import { JAVA_BASICS_ARTICLES } from "./java-basics";
 import { JAVA_INTERVIEW_ARTICLES } from "./java-interview";
 import { JAVA_LANG_ARTICLES } from "./java-lang";
+import { JAVA_OOP_ARTICLES } from "./java-oop";
 import { JAVA_VERSION_ARTICLES } from "./java-versions";
 
 export const JAVA_ARTICLES: Record<string, Article> = {
@@ -9,6 +10,7 @@ export const JAVA_ARTICLES: Record<string, Article> = {
   ...JAVA_VERSION_ARTICLES,
   ...JAVA_INTERVIEW_ARTICLES,
   ...JAVA_LANG_ARTICLES,
+  ...JAVA_OOP_ARTICLES,
   "Heap과 Stack": {
     summary: "객체는 Heap에, 메서드 호출 정보와 지역 변수는 스레드마다 하나씩 있는 Stack에 저장된다.",
     level: "기초",

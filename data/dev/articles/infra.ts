@@ -1,10 +1,12 @@
 import type { Article } from "../types";
 import { INFRA_INTERVIEW_ARTICLES } from "./infra-interview";
 import { INFRA_NETWORK_ARTICLES } from "./infra-network";
+import { INFRA_GIT_LINUX_DB_ARTICLES } from "./infra-git-linux-db";
 
 export const INFRA_ARTICLES: Record<string, Article> = {
   ...INFRA_INTERVIEW_ARTICLES,
   ...INFRA_NETWORK_ARTICLES,
+  ...INFRA_GIT_LINUX_DB_ARTICLES,
   "멀티스테이지 빌드": {
     summary: "빌드 단계와 실행 단계를 나눈 Dockerfile로, 최종 이미지에는 실행에 필요한 결과물만 남긴다.",
     level: "중급",

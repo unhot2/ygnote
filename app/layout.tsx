@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "YGNOTE",
-  description: "후쿠오카·구로카와 여행 노트",
+  description: "YGNOTE: 여행 노트, 디비전 시뮬레이터, 개발자 노트",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

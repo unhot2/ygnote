@@ -5,6 +5,7 @@ export const DEV_TABS: DevTabMeta[] = [
   { id: "react", label: "React", description: "렌더링 원리, Hooks, 문제 해결, Next.js까지" },
   { id: "infra", label: "Infra", description: "네트워크, Docker, 메시지 큐, 대용량 분산 처리까지" },
   { id: "ai", label: "AI", description: "LLM 원리, 프롬프트, RAG, 에이전트까지" },
+  { id: "cs", label: "CS", description: "운영체제, 자료구조·알고리즘, 디자인 패턴, 웹 보안까지" },
 ];
 
 /**
@@ -13,17 +14,24 @@ export const DEV_TABS: DevTabMeta[] = [
  */
 export const DEV_TREES: Record<DevTabId, RawTree> = {
   java: [
+    ["Java 시작하기", [
+      ["Java 플랫폼", ["JDK·JRE·JVM 차이", "Java 코드 실행 과정", "JDK 배포판 고르기"]],
+      ["버전별 변화", ["Java 버전과 LTS", "Java 8 주요 기능", "Java 11 주요 기능", "Java 17 주요 기능", "Java 21 주요 기능", "Java 25 주요 기능"]],
+      ["개발 환경", ["main 메서드와 패키지", "Gradle과 Maven", "클래스패스와 모듈"]],
+    ]],
     ["Java 기본", [
-      ["언어 기초", ["자료형과 형변환", "String과 StringBuilder", "연산자와 제어문", "배열"]],
-      ["객체지향", ["클래스와 객체", "상속과 다형성", "추상클래스 vs 인터페이스", "캡슐화", "SOLID 원칙"]],
+      ["언어 기초", ["자료형과 형변환", "기본형 vs 참조형", "래퍼 클래스와 오토박싱", "String과 StringBuilder", "연산자와 제어문", "배열"]],
+      ["객체지향", ["클래스와 객체", "접근 제어자", "static과 final", "오버로딩 vs 오버라이딩", "상속과 다형성", "추상클래스 vs 인터페이스", "캡슐화", "불변 객체", "SOLID 원칙"]],
       ["핵심 문법", ["제네릭", "enum", "람다와 함수형 인터페이스", "Optional", "record와 sealed"]],
       ["예외", ["Checked vs Unchecked", "try-with-resources", "커스텀 예외 설계"]],
+      ["자주 쓰는 API", ["Object 클래스 메서드", "날짜와 시간 API", "I/O와 NIO", "어노테이션과 리플렉션"]],
     ]],
     ["컬렉션과 스트림", [
       ["컬렉션", ["List·Set·Map 비교", "HashMap 내부 동작", "equals와 hashCode", "Comparable과 Comparator"]],
       ["Stream API", ["중간·최종 연산", "Collectors", "병렬 스트림 주의점"]],
     ]],
     ["JVM", [
+      ["개요", ["JVM 전체 구조"]],
       ["메모리 구조", ["Heap과 Stack", "Metaspace", "클래스 로더", "실행 엔진과 JIT"]],
       ["GC", ["GC 기본 원리", "G1과 ZGC", "GC 로그 읽기", "메모리 누수 진단"]],
       ["튜닝", ["힙 덤프와 스레드 덤프", "주요 JVM 옵션"]],
@@ -37,15 +45,18 @@ export const DEV_TREES: Record<DevTabId, RawTree> = {
       ["IoC/DI", ["빈 생명주기", "빈 스코프", "순환 참조"]],
       ["AOP", ["프록시 방식", "@Transactional 동작 원리", "자기 호출 문제"]],
       ["Spring Boot", ["자동 설정", "프로파일과 설정 바인딩"]],
+      ["Spring 실무", ["캐시 적용(@Cacheable)", "@Async와 스케줄링", "로깅과 MDC", "외부 API 호출(RestClient)", "타임아웃·재시도·서킷 브레이커", "API 문서화(Swagger·REST Docs)"]],
     ]],
     ["Spring Web", [
       ["MVC", ["DispatcherServlet 흐름", "필터 vs 인터셉터", "@ControllerAdvice 예외 처리", "요청 검증"]],
       ["REST API 설계", ["응답 포맷", "버전 관리", "페이징"]],
       ["Spring Security", ["인증·인가 흐름", "JWT", "OAuth2"]],
+      ["리액티브", ["WebFlux 개요"]],
     ]],
     ["데이터 접근", [
       ["트랜잭션", ["격리 수준", "전파 속성", "낙관적 락과 비관적 락"]],
-      ["JPA", ["영속성 컨텍스트", "연관관계 매핑", "N+1 문제", "페치 조인", "지연 로딩"]],
+      ["JPA", ["영속성 컨텍스트", "더티 체킹", "연관관계 매핑", "영속성 전이와 고아 객체", "N+1 문제", "페치 조인", "지연 로딩", "OSIV", "벌크 연산"]],
+      ["커넥션", ["커넥션 풀(HikariCP)"]],
       ["쿼리 도구", ["QueryDSL", "MyBatis와 비교"]],
     ]],
     ["테스트와 품질", [
@@ -55,8 +66,14 @@ export const DEV_TREES: Record<DevTabId, RawTree> = {
   ],
   react: [
     ["JS/TS 기초", [
-      ["JavaScript", ["스코프와 클로저", "this", "프로토타입", "이벤트 루프", "Promise와 async"]],
+      ["JavaScript", ["var·let·const", "ES6+ 핵심 문법", "스코프와 클로저", "this", "프로토타입", "이벤트 루프", "Promise와 async", "모듈 import·export"]],
       ["TypeScript", ["기본 타입", "제네릭", "유틸리티 타입", "타입 좁히기"]],
+    ]],
+    ["React 기초", [
+      ["개념", ["React란 무엇인가", "JSX 문법", "컴포넌트와 props", "state와 이벤트 처리"]],
+      ["화면 그리기", ["조건부 렌더링", "리스트 렌더링", "폼 다루기"]],
+      ["웹 기초", ["HTML 시맨틱 태그", "CSS Flexbox와 Grid", "브라우저 저장소"]],
+      ["프로젝트 시작", ["npm과 패키지 관리", "Vite로 프로젝트 만들기"]],
     ]],
     ["렌더링 원리", [
       ["렌더링 과정", ["React 렌더링 과정", "Virtual DOM과 Fiber", "재조정과 key"]],
@@ -66,6 +83,7 @@ export const DEV_TREES: Record<DevTabId, RawTree> = {
     ]],
     ["React 핵심", [
       ["Hooks", ["useState", "useEffect와 의존성 배열", "useRef", "useMemo·useCallback", "커스텀 훅", "훅 규칙"]],
+      ["실무 패턴", ["라우팅(React Router)", "에러 바운더리", "폼 라이브러리(react-hook-form)", "프론트엔드 인증 처리"]],
       ["React 19", ["Actions", "use()", "useOptimistic", "React Compiler"]],
     ]],
     ["렌더링 문제 해결", [
@@ -93,8 +111,13 @@ export const DEV_TREES: Record<DevTabId, RawTree> = {
   ],
   infra: [
     ["네트워크 기초", [
-      ["프로토콜", ["OSI 7계층", "TCP vs UDP", "HTTP 버전별 차이", "HTTPS와 TLS"]],
-      ["웹", ["DNS", "CORS", "쿠키·세션·토큰"]],
+      ["기본", ["IP와 포트", "URL 입력부터 화면까지"]],
+      ["프로토콜", ["OSI 7계층", "TCP vs UDP", "HTTP 메서드와 상태 코드", "HTTP 버전별 차이", "HTTPS와 TLS"]],
+      ["웹", ["DNS", "CORS", "쿠키·세션·토큰", "프록시와 리버스 프록시(Nginx)", "CDN"]],
+      ["API 통신 방식", ["REST vs gRPC vs GraphQL", "WebSocket과 실시간 통신"]],
+    ]],
+    ["Git과 협업", [
+      ["Git", ["Git 기본 흐름", "브랜치 전략", "merge vs rebase", "충돌 해결"]],
     ]],
     ["Linux", [
       ["기본", ["필수 명령어", "권한", "프로세스와 메모리 확인", "셸 스크립트", "systemd와 로그"]],
@@ -102,6 +125,7 @@ export const DEV_TREES: Record<DevTabId, RawTree> = {
     ["데이터베이스", [
       ["RDB", ["인덱스", "실행 계획", "정규화", "트랜잭션과 격리 수준", "읽기 복제와 샤딩"]],
       ["NoSQL", ["Redis 자료구조", "Redis 캐시 전략", "MongoDB 개요"]],
+      ["검색", ["Elasticsearch 기초"]],
     ]],
     ["Docker", [
       ["기본 개념", ["컨테이너 vs 가상머신", "이미지와 레이어", "컨테이너 생명주기", "필수 명령어 모음"]],
@@ -138,18 +162,19 @@ export const DEV_TREES: Record<DevTabId, RawTree> = {
   ],
   ai: [
     ["AI/ML 기초", [
-      ["개요", ["머신러닝 개요", "지도·비지도 학습", "신경망과 역전파", "평가 지표"]],
+      ["개요", ["AI·머신러닝·딥러닝 차이", "머신러닝 개요", "지도·비지도 학습", "신경망과 역전파", "평가 지표"]],
     ]],
     ["LLM 원리", [
-      ["구조", ["토큰과 토크나이저", "트랜스포머와 어텐션", "컨텍스트 윈도우", "샘플링", "임베딩"]],
+      ["구조", ["LLM이란 무엇인가", "토큰과 토크나이저", "트랜스포머와 어텐션", "컨텍스트 윈도우", "샘플링", "임베딩"]],
     ]],
     ["프롬프트 엔지니어링", [
       ["기법", ["시스템 프롬프트", "few-shot", "구조화 출력", "단계별 추론 유도", "프롬프트 인젝션 방어"]],
     ]],
     ["LLM API 활용", [
-      ["API", ["API 호출 기초", "스트리밍", "도구 사용", "프롬프트 캐싱", "비용과 토큰 관리"]],
+      ["API", ["API 호출 기초", "스트리밍", "도구 사용", "프롬프트 캐싱", "비용과 토큰 관리", "Spring AI로 LLM 연동"]],
     ]],
     ["RAG", [
+      ["개념", ["RAG란 무엇인가", "파인튜닝 vs RAG"]],
       ["검색 파이프라인", ["청킹 전략", "벡터 DB", "리랭킹", "하이브리드 검색"]],
       ["평가", ["RAG 평가 지표"]],
     ]],
@@ -161,6 +186,35 @@ export const DEV_TREES: Record<DevTabId, RawTree> = {
     ]],
     ["운영과 평가", [
       ["운영", ["Evals", "관측과 트레이싱", "보안과 개인정보", "비용 최적화"]],
+    ]],
+  ],
+  cs: [
+    ["운영체제", [
+      ["프로세스와 스레드", ["프로세스 vs 스레드", "컨텍스트 스위칭", "CPU 스케줄링"]],
+      ["동기화", ["임계 영역과 뮤텍스·세마포어", "데드락"]],
+      ["메모리", ["가상 메모리와 페이징", "캐시와 지역성"]],
+      ["I/O", ["블로킹 vs 논블로킹", "동기 vs 비동기"]],
+    ]],
+    ["자료구조", [
+      ["선형 구조", ["배열 vs 연결 리스트", "스택과 큐"]],
+      ["해시와 트리", ["해시 테이블", "이진 탐색 트리", "B-Tree와 B+Tree", "힙과 우선순위 큐"]],
+      ["그래프", ["그래프 표현 방법"]],
+    ]],
+    ["알고리즘", [
+      ["기본", ["시간 복잡도와 Big-O", "정렬 알고리즘", "이진 탐색"]],
+      ["탐색과 최적화", ["BFS와 DFS", "동적 프로그래밍", "그리디"]],
+    ]],
+    ["컴퓨터 구조", [
+      ["기본", ["CPU와 메모리 계층", "2진수와 문자 인코딩"]],
+    ]],
+    ["설계와 패턴", [
+      ["디자인 패턴", ["싱글톤 패턴", "전략 패턴", "팩토리 패턴", "템플릿 메서드 패턴", "프록시와 데코레이터 패턴", "옵저버 패턴"]],
+      ["아키텍처", ["레이어드 아키텍처", "헥사고날 아키텍처", "DDD 기초"]],
+      ["코드 품질", ["클린 코드", "테스트 주도 개발(TDD)"]],
+    ]],
+    ["웹 보안", [
+      ["공격과 방어", ["SQL Injection", "XSS", "CSRF", "OWASP Top 10"]],
+      ["암호화", ["대칭키와 공개키 암호화", "비밀번호 해싱"]],
     ]],
   ],
 };

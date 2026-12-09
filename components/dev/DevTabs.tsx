@@ -11,7 +11,7 @@ export function DevTabs() {
   const activeId = pathname.split("/")[2];
 
   return (
-    <nav aria-label="분야" className="sticky top-0 z-20 flex border-b bg-white md:gap-1 md:px-4">
+    <nav aria-label="분야" className="sticky top-0 z-20 flex overflow-x-auto border-b border-gray-200 bg-white md:gap-1 md:px-4">
       {DEV_TABS.map((tab) => {
         const isActive = tab.id === activeId;
         const style = TAB_STYLES[tab.id];

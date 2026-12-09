@@ -1,5 +1,6 @@
 import type { Article, DevTabId } from "../types";
 import { AI_ARTICLES } from "./ai";
+import { CS_ARTICLES } from "./cs";
 import { INFRA_ARTICLES } from "./infra";
 import { JAVA_ARTICLES } from "./java";
 import { REACT_ARTICLES } from "./react";
@@ -10,4 +11,5 @@ export const DEV_ARTICLES: Record<DevTabId, Record<string, Article>> = {
   react: REACT_ARTICLES,
   infra: INFRA_ARTICLES,
   ai: AI_ARTICLES,
+  cs: CS_ARTICLES,
 };

@@ -1,5 +1,5 @@
 /** 개발자 노트 상단 탭 */
-export type DevTabId = "java" | "react" | "infra" | "ai";
+export type DevTabId = "java" | "react" | "infra" | "ai" | "cs";
 
 export interface DevTabMeta {
   id: DevTabId;

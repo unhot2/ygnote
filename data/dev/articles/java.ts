@@ -1,6 +1,10 @@
 import type { Article } from "../types";
+import { JAVA_BASICS_ARTICLES } from "./java-basics";
+import { JAVA_VERSION_ARTICLES } from "./java-versions";
 
 export const JAVA_ARTICLES: Record<string, Article> = {
+  ...JAVA_BASICS_ARTICLES,
+  ...JAVA_VERSION_ARTICLES,
   "Heap과 Stack": {
     summary: "객체는 Heap에, 메서드 호출 정보와 지역 변수는 스레드마다 하나씩 있는 Stack에 저장된다.",
     level: "기초",
@@ -59,6 +63,6 @@ record User(String name) {}
         a: "String은 불변이라 합칠 때마다 Heap에 새 객체가 생기고 이전 객체는 GC 대상이 됩니다. 반복문에서는 StringBuilder를 씁니다.",
       },
     ],
-    related: ["GC 기본 원리", "Metaspace", "String과 StringBuilder"],
+    related: ["JVM 전체 구조", "GC 기본 원리", "String과 StringBuilder"],
   },
 };

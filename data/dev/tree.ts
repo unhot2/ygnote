@@ -13,17 +13,24 @@ export const DEV_TABS: DevTabMeta[] = [
  */
 export const DEV_TREES: Record<DevTabId, RawTree> = {
   java: [
+    ["Java 시작하기", [
+      ["Java 플랫폼", ["JDK·JRE·JVM 차이", "Java 코드 실행 과정", "JDK 배포판 고르기"]],
+      ["버전별 변화", ["Java 버전과 LTS", "Java 8 주요 기능", "Java 11 주요 기능", "Java 17 주요 기능", "Java 21 주요 기능", "Java 25 주요 기능"]],
+      ["개발 환경", ["main 메서드와 패키지", "Gradle과 Maven", "클래스패스와 모듈"]],
+    ]],
     ["Java 기본", [
-      ["언어 기초", ["자료형과 형변환", "String과 StringBuilder", "연산자와 제어문", "배열"]],
-      ["객체지향", ["클래스와 객체", "상속과 다형성", "추상클래스 vs 인터페이스", "캡슐화", "SOLID 원칙"]],
+      ["언어 기초", ["자료형과 형변환", "기본형 vs 참조형", "래퍼 클래스와 오토박싱", "String과 StringBuilder", "연산자와 제어문", "배열"]],
+      ["객체지향", ["클래스와 객체", "접근 제어자", "static과 final", "오버로딩 vs 오버라이딩", "상속과 다형성", "추상클래스 vs 인터페이스", "캡슐화", "불변 객체", "SOLID 원칙"]],
       ["핵심 문법", ["제네릭", "enum", "람다와 함수형 인터페이스", "Optional", "record와 sealed"]],
       ["예외", ["Checked vs Unchecked", "try-with-resources", "커스텀 예외 설계"]],
+      ["자주 쓰는 API", ["Object 클래스 메서드", "날짜와 시간 API", "I/O와 NIO", "어노테이션과 리플렉션"]],
     ]],
     ["컬렉션과 스트림", [
       ["컬렉션", ["List·Set·Map 비교", "HashMap 내부 동작", "equals와 hashCode", "Comparable과 Comparator"]],
       ["Stream API", ["중간·최종 연산", "Collectors", "병렬 스트림 주의점"]],
     ]],
     ["JVM", [
+      ["개요", ["JVM 전체 구조"]],
       ["메모리 구조", ["Heap과 Stack", "Metaspace", "클래스 로더", "실행 엔진과 JIT"]],
       ["GC", ["GC 기본 원리", "G1과 ZGC", "GC 로그 읽기", "메모리 누수 진단"]],
       ["튜닝", ["힙 덤프와 스레드 덤프", "주요 JVM 옵션"]],
@@ -55,8 +62,13 @@ export const DEV_TREES: Record<DevTabId, RawTree> = {
   ],
   react: [
     ["JS/TS 기초", [
-      ["JavaScript", ["스코프와 클로저", "this", "프로토타입", "이벤트 루프", "Promise와 async"]],
+      ["JavaScript", ["var·let·const", "ES6+ 핵심 문법", "스코프와 클로저", "this", "프로토타입", "이벤트 루프", "Promise와 async", "모듈 import·export"]],
       ["TypeScript", ["기본 타입", "제네릭", "유틸리티 타입", "타입 좁히기"]],
+    ]],
+    ["React 기초", [
+      ["개념", ["React란 무엇인가", "JSX 문법", "컴포넌트와 props", "state와 이벤트 처리"]],
+      ["화면 그리기", ["조건부 렌더링", "리스트 렌더링", "폼 다루기"]],
+      ["프로젝트 시작", ["npm과 패키지 관리", "Vite로 프로젝트 만들기"]],
     ]],
     ["렌더링 원리", [
       ["렌더링 과정", ["React 렌더링 과정", "Virtual DOM과 Fiber", "재조정과 key"]],
@@ -93,8 +105,12 @@ export const DEV_TREES: Record<DevTabId, RawTree> = {
   ],
   infra: [
     ["네트워크 기초", [
-      ["프로토콜", ["OSI 7계층", "TCP vs UDP", "HTTP 버전별 차이", "HTTPS와 TLS"]],
-      ["웹", ["DNS", "CORS", "쿠키·세션·토큰"]],
+      ["기본", ["IP와 포트", "URL 입력부터 화면까지"]],
+      ["프로토콜", ["OSI 7계층", "TCP vs UDP", "HTTP 메서드와 상태 코드", "HTTP 버전별 차이", "HTTPS와 TLS"]],
+      ["웹", ["DNS", "CORS", "쿠키·세션·토큰", "프록시와 리버스 프록시(Nginx)"]],
+    ]],
+    ["Git과 협업", [
+      ["Git", ["Git 기본 흐름", "브랜치 전략", "merge vs rebase", "충돌 해결"]],
     ]],
     ["Linux", [
       ["기본", ["필수 명령어", "권한", "프로세스와 메모리 확인", "셸 스크립트", "systemd와 로그"]],
@@ -138,10 +154,10 @@ export const DEV_TREES: Record<DevTabId, RawTree> = {
   ],
   ai: [
     ["AI/ML 기초", [
-      ["개요", ["머신러닝 개요", "지도·비지도 학습", "신경망과 역전파", "평가 지표"]],
+      ["개요", ["AI·머신러닝·딥러닝 차이", "머신러닝 개요", "지도·비지도 학습", "신경망과 역전파", "평가 지표"]],
     ]],
     ["LLM 원리", [
-      ["구조", ["토큰과 토크나이저", "트랜스포머와 어텐션", "컨텍스트 윈도우", "샘플링", "임베딩"]],
+      ["구조", ["LLM이란 무엇인가", "토큰과 토크나이저", "트랜스포머와 어텐션", "컨텍스트 윈도우", "샘플링", "임베딩"]],
     ]],
     ["프롬프트 엔지니어링", [
       ["기법", ["시스템 프롬프트", "few-shot", "구조화 출력", "단계별 추론 유도", "프롬프트 인젝션 방어"]],
@@ -150,6 +166,7 @@ export const DEV_TREES: Record<DevTabId, RawTree> = {
       ["API", ["API 호출 기초", "스트리밍", "도구 사용", "프롬프트 캐싱", "비용과 토큰 관리"]],
     ]],
     ["RAG", [
+      ["개념", ["RAG란 무엇인가", "파인튜닝 vs RAG"]],
       ["검색 파이프라인", ["청킹 전략", "벡터 DB", "리랭킹", "하이브리드 검색"]],
       ["평가", ["RAG 평가 지표"]],
     ]],

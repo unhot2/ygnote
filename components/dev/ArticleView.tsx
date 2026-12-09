@@ -119,9 +119,9 @@ export function ArticleView({ tab, article }: { tab: DevTabId; article: Article 
 export function EmptyTopic() {
   return (
     <div className="mt-4 rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-7">
-      <div className="text-base font-semibold text-gray-900">아직 작성하지 않은 주제입니다</div>
+      <div className="text-base font-semibold text-gray-900">아직 정리 중인 주제예요</div>
       <p className="mb-4 mt-1.5 text-sm leading-relaxed text-gray-600">
-        글을 추가하면 아래 순서대로 채워집니다. data/dev/articles 폴더의 탭 파일에 이 소주제 제목으로 글을 추가하면 트리와 이 화면에 바로 나타납니다.
+        글이 완성되면 아래 순서로 채워집니다. 왼쪽 목차에서 초록 점이 있는 주제는 바로 읽을 수 있어요.
       </p>
       <ol className="list-decimal space-y-1 pl-5 text-sm text-gray-700">
         <li>한 줄 요약</li>

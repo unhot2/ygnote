@@ -9,4 +9,5 @@ export const TAB_STYLES: Record<
   react: { text: "text-sky-700", softBg: "bg-sky-50", border: "border-sky-600", dot: "bg-sky-600", borderTop: "border-t-sky-600" },
   infra: { text: "text-emerald-700", softBg: "bg-emerald-50", border: "border-emerald-600", dot: "bg-emerald-600", borderTop: "border-t-emerald-600" },
   ai: { text: "text-violet-700", softBg: "bg-violet-50", border: "border-violet-600", dot: "bg-violet-600", borderTop: "border-t-violet-600" },
+  cs: { text: "text-rose-700", softBg: "bg-rose-50", border: "border-rose-600", dot: "bg-rose-600", borderTop: "border-t-rose-600" },
 };

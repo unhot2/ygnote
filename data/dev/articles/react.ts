@@ -1,10 +1,12 @@
 import type { Article } from "../types";
 import { REACT_JS_ARTICLES } from "./react-js";
 import { REACT_BASICS_ARTICLES } from "./react-basics";
+import { REACT_RENDER_ARTICLES } from "./react-render";
 
 export const REACT_ARTICLES: Record<string, Article> = {
   ...REACT_JS_ARTICLES,
   ...REACT_BASICS_ARTICLES,
+  ...REACT_RENDER_ARTICLES,
   "React 렌더링 과정": {
     summary: "React의 화면 업데이트는 트리거, 렌더, 커밋 세 단계로 일어나고, 실제 DOM은 바뀐 부분만 고친다.",
     level: "기초",

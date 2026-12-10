@@ -1,8 +1,10 @@
 import type { Article } from "../types";
 import { AI_BASICS_ARTICLES } from "./ai-basics";
+import { AI_API_RAG_ARTICLES } from "./ai-api-rag";
 
 export const AI_ARTICLES: Record<string, Article> = {
   ...AI_BASICS_ARTICLES,
+  ...AI_API_RAG_ARTICLES,
   "청킹 전략": {
     summary: "문서를 검색 단위로 자르는 방법으로, RAG 답변 품질을 가장 크게 좌우하는 단계다.",
     level: "중급",

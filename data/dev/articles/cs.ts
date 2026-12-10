@@ -2,12 +2,14 @@ import type { Article } from "../types";
 import { CS_OS_DS_ARTICLES } from "./cs-os-ds";
 import { CS_ALGO_ARCH_ARTICLES } from "./cs-algo-arch";
 import { CS_DESIGN_ARTICLES } from "./cs-design";
+import { CS_SECURITY_ARTICLES } from "./cs-security";
 
 /** CS 기초 탭 본문 */
 export const CS_ARTICLES: Record<string, Article> = {
   ...CS_OS_DS_ARTICLES,
   ...CS_ALGO_ARCH_ARTICLES,
   ...CS_DESIGN_ARTICLES,
+  ...CS_SECURITY_ARTICLES,
   "프로세스 vs 스레드": {
     summary: "프로세스는 실행 중인 프로그램 하나로 자기만의 메모리를 갖고, 스레드는 프로세스 안에서 메모리를 함께 쓰며 일을 나눠 하는 실행 단위다.",
     level: "기초",

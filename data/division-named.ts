@@ -5,6 +5,7 @@
  * - attr: 고유 속성. 부가 속성 한 칸을 대신하므로 나머지 부가 속성은 1칸
  * - talent: 고유 특수효과. 조건부 효과라 "조건부 효과 적용" 토글을 따른다
  * 단일 표적 DPS로 환산하기 어려운 효과는 note로만 보여준다.
+ * Y8S4(스피어폴) 신규 네임드 4종 추가 (2026-12 확인, 한글 이름은 공식 한글명을 찾지 못해 임시로 옮김).
  */
 import type { Bonus, GearSlotId, StatKey } from "./division-gear";
 
@@ -65,7 +66,7 @@ export const NAMED_ITEMS: NamedItem[] = [
     ["robin", "로빈", "Robin", "로열 워크스", "무기 교체 시 5초 동안 종합 무기 대미지 +28%", stat("wd", 28), "완벽한 청부업자"],
     ["benefactor", "후견인", "Benefactor", "에델바이스 GPz", "아군 회복 시 20초 동안 아군 종합 무기 및 스킬 대미지 +3~20%", none, "완벽한 공감의 결의"],
     ["trick-shot", "트릭 샷", "Trick Shot", "이미넌스 군수산업", "적 처치 시 보조 무기에 무작위 특수 탄약 1발 추가", none, "완벽한 재배치"],
-    ["rushdown", "러시다운", "Rushdown", "리히터 & 카이저 유한회사", "마지막으로 스킬 대미지를 준 적에게 징표", none, "완벽한 태그 팀"],
+    ["rushdown", "러시다운", "Rushdown", "리히터 & 카이저 유한회사", "마지막으로 스킬 대미지를 준 적에게 징표, 징표 대상 무기 적중 시 활성 스킬 재사용 대기 12초 감소 (재사용 4초)", none, "완벽한 태그 팀"],
   ]),
   ...rows("backpack", "talent", [
     ["percussive-maintenance", "물리식 기계 수리기", "Percussive Maintenance", "알프스 정상 군수산업", "스킬 처치 시 27초 동안 종합 스킬 대미지 +25%", stat("skillDmg", 25), "완벽한 기술 지원"],
@@ -89,7 +90,7 @@ export const NAMED_ITEMS: NamedItem[] = [
     ["capn", "캡틴", "Cap'n", "이미넌스 군수산업", "엄폐물 간 이동 시 모든 아군에게 방어도 20% 보너스 방어도", none, "완벽한 리더십"],
     ["bulldog", "불독", "Bulldog", "로열 워크스", "엄폐 상태일 때 종합 무기 대미지 +20%", stat("wd", 20), "완벽한 태연자약"],
     ["momma-badger", "마마 배저", "Momma Badger", "에델바이스 GPz", "방어도가 최대일 때 종합 스킬 회복 +160%", none, "완벽한 안전장치"],
-    ["melon-baller", "멜론 볼러", "Melon Baller", "아이랄디 홀딩", "헤드샷 적중 시 1.5초 동안 종합 무기 대미지 +20% (지정사수소총은 5초)", stat("wd", 20), "완벽한 뇌진탕"],
+    ["melon-baller", "멜론 볼러", "Melon Baller", "아이랄디 홀딩", "헤드샷 적중 시 1.5초 동안 종합 무기 대미지 +20% (지정사수소총은 5초), 헤드샷 처치 시 10초 동안 +15%", stat("wd", 20), "완벽한 뇌진탕"],
     ["keeper", "수호자", "Keeper", "5.11 Tactical", "방패 손상 시 보너스 방어도 +25%, 아군에게 방어도 35% 보너스 방어도", none, "완벽한 수호병"],
   ]),
   ...rows("gloves", "attr", [
@@ -98,6 +99,7 @@ export const NAMED_ITEMS: NamedItem[] = [
     ["firm-handshake", "굳은 악수", "Firm Handshake", "소콜로프 상사", "+16% 상태이상 효과", stat("status", 16)],
     ["motherly-love", "모성애", "Motherly Love", "알프스 정상 군수산업", "+25% 스킬 생명력", none],
     ["eagles-grasp", "이글의 손아귀", "Eagle's Grasp", "즈비아도프카 Sp. z o.o.", "+15% 무기 조작력", stat("wh", 15)],
+    ["thrive", "스라이브", "Thrive", "길라 가드", "+50% 생명력", stat("health", 50)],
   ]),
   ...rows("holster", "attr", [
     ["claws-out", "날카로운 발톱", "Claws Out", "와이번 웨어", "+500% 근접 대미지, +11% 권총 대미지", stat("pistolDmg", 11)],
@@ -106,12 +108,15 @@ export const NAMED_ITEMS: NamedItem[] = [
     ["picaros-holster", "피사로의 권총집", "Picaro's Holster", "브라조스 데 아쿼버스", "+10% 무기 대미지", stat("wd", 10)],
     ["spot-on", "정확한 타격", "Spot-On", "도시 감시병", "+38% 명중률", stat("accuracy", 38)],
     ["salvo", "탄두", "Salvo", "유닛 합금", "+5% 발사 속도", stat("rof", 5)],
+    ["siphon", "사이펀", "Siphon", "벨스톤 무기고", "+30% 받는 수리량", stat("incomingRepairs", 30)],
+    ["hearty", "하티", "Hearty", "팰리세이드 제강소", "+50% 생명력", stat("health", 50)],
   ]),
   ...rows("kneepads", "attr", [
     ["emperors-guard", "황제의 근위병", "Emperor's Guard", "무라카미 산업", "+1% 방어도 재생", stat("armorRegenPct", 1)],
     ["foxs-prayer", "여우의 기도", "Fox's Prayer", "오버로드 군수산업", "+8% 비엄폐 대상 대미지", stat("dtooc", 8)],
     ["grease", "그리즈", "Grease", "샤이니 멍키 보호장구", "+16% 상태이상 효과", stat("status", 16)],
     ["cloak", "망토", "Cloak", "이미넌스 군수산업", "+50% 위협 수준 감소", none],
+    ["magnet", "마그넷", "Magnet", "5.11 Tactical", "+30% 받는 수리량", stat("incomingRepairs", 30)],
   ]),
   // 무릎보호대지만 속성 대신 고유 특수효과가 붙는 네임드
   ...rows("kneepads", "talent", [

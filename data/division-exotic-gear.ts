@@ -1,5 +1,7 @@
 /**
  * 디비전2 특급 보호장구. 출처: 나무위키 "톰 클랜시의 디비전 2/특급 장비" 보호장구 항목 (2026-10 확인)
+ * Y8S3.3·Y8S4(스피어폴) 공식 패치노트·밸런스 표 반영 (2026-12 확인). 신규 장비의 한글 이름은 공식 한글명을 찾지 못해 임시로 옮겼고,
+ * 핵심·비핵심 속성이 확인되지 않은 신규 장비는 "any"로 두고 직접 고르게 했다.
  * 특급 보호장구는 대부분 핵심 속성·비핵심 속성·특수효과가 고정이다.
  * - core: 고정 코어. "any"면 직접 고른다 (메멘토·투자자 등)
  * - attrs: 비핵심 속성. MINOR_ATTRIBUTES id면 고정, "any"면 직접 고르고, "text:..."는 계산하지 않는 속성 이름
@@ -43,6 +45,7 @@ export const EXOTIC_GEAR: ExoticGear[] = [
     ["the-catalyst", "카탈리스트", "The Catalyst", "red", ["text:상태이상 저항", "status"], true, "화학 요원", "상태이상을 가하거나 받으면 중첩당 무기 대미지·상태이상 효과 +2%, 최대 12중첩", stats(["wd", 24], ["status", 24])],
     ["tinkerer", "땜장이", "Tinkerer", "red", ["chc", "chd"], true, "요약", "주 무기·예비 무기가 같은 유형의 일반 무기면 예비 무기 특수효과가 주 무기에도 적용", none],
     ["investor", "투자자", "Investor", "any", ["any", "any", "any"], false, "장착됨", "비핵심 속성 색상마다 보너스 (빨강 치명타 대미지 +10%, 노랑 스킬 효율 +5%, 파랑 방어도 재생 +1%), 개조 대신 세 번째 속성", none],
+    ["forward-observer", "전방 관측병", "Forward Observer", "any", ["any", "any"], true, "타격 명령", "1초 조준한 적을 4초 동안 펄스·징표, 징표 대상이 받는 피해 10% 증폭, 징표 대상 처치에 기여한 아군 전체 방어도 10% 회복", amp("타격 명령", 10)],
   ]),
   ...rows("backpack", [
     ["acostas-go-bag", "아코스타의 비상 가방", "Acosta's Go-Bag", "yellow", ["skillHaste", "skillDmg"], true, "손에 하나...", "수류탄 투척 시 돌려받고 15초 동안 스킬 등급 +1 (6등급이면 과충전)", none],
@@ -56,7 +59,7 @@ export const EXOTIC_GEAR: ExoticGear[] = [
     ["tardigrade", "\"타디그레이드\" 방탄복 시스템", "\"Tardigrade\" Armor System", "blue", ["explosiveRes", "armorRegen"], true, "단열 나노 장갑판", "자신·아군 방어도 소진 시 방어도의 80% 보너스 방어도", none],
     ["ridgeways-pride", "리지웨이의 자부심", "Ridgeway's Pride", "red", ["chc", "chd"], true, "서슬 퍼런 첨단", "15m 내 적 사격 시 출혈, 출혈 적 수에 따라 방어도 회복", none],
     ["collector", "수집가", "Collector", "red", ["chc", "chd"], true, "수집병자", "수류탄 휴대량·반경·대미지 증가", none],
-    ["provocator", "선동가", "Provocator", "blue", ["armorRegen", "text:상태이상 저항"], true, "도전자", "20m 내 적으로부터 대미지 저항 +25%", none],
+    ["provocator", "선동가", "Provocator", "blue", ["armorRegen", "text:상태이상 저항"], true, "도전자", "25m 내 적으로부터 대미지 저항 +35%", none],
     ["beacon", "신호기", "Beacon", "red", ["chc", "chd"], true, "유대", "아군이 10m 이내면 치명타 대미지 +30%, 스킬 효율 +15%, 방어도 재생 +2%", stat("chd", 30)],
     ["iron-will", "강철의 의지", "Iron Will", "red", ["hsd", "wh"], true, "결의", "다음 바디샷이 헤드샷으로 적용 (재사용 2초, 지정사수소총·소총·권총)", none],
   ]),
@@ -66,6 +69,7 @@ export const EXOTIC_GEAR: ExoticGear[] = [
     ["rugged-gauntlet", "러기드 건틀릿", "Rugged Gauntlet", "red", ["chc", "chd"], false, "강철의 손아귀", "무기 조작력 +50%", stat("wh", 50)],
     ["exodus", "엑소더스 장갑", "Exodus", "red", ["chc", "chd"], false, "연막 전술", "방어도 소진 시 연막탄으로 3초 동안 모습 감춤", none],
     ["overdogs", "오버독스", "Overdogs", "red", ["chc", "chd"], false, "가장 약한 고리", "가장 낮은 등급의 적에 대한 무기 대미지 30% 증폭", amp("가장 약한 고리", 30)],
+    ["loaded-for-bear", "맹수 사냥 준비", "Loaded for Bear", "any", ["any", "any"], false, "애프터번", "적중마다 적에게 중첩(적 하나당 최대 20), 재장전·무기 교체 시 모두 소모해 중첩당 무기 대미지 85% 피해 (마스터 클라이맥스 임무 보상, 단일 표적 DPS 미반영)", none],
   ]),
   ...rows("holster", [
     ["dodge-city", "닷지 시티의 총잡이 권총집", "Dodge City Gunslinger's Holster", "red", ["wh", "hsd"], false, "속사", "권총 수납 중 중첩, 교체 후 첫 탄환이 중첩당 +10% 대미지 헤드샷", none],

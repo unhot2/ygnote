@@ -3,6 +3,8 @@
  * - 브랜드 세트 1/2/3피스: pcgamesn.com/the-division-2/brand-sets-bonuses 목록 순서 기준 (2026-10 확인)
  * - 브랜드 한글 이름: 나무위키 "톰 클랜시의 디비전 2/보호장구" 브랜드 세트 목록 (2026-10 확인)
  * - 기어세트 효과: 나무위키 "톰 클랜시의 디비전 2/보호장구 세트" 기준 (2026-10 확인)
+ * - Y8S4(스피어폴, 2026-11-26) 공식 "Y8S4 Gear Updates" 표와 신규 세트(야전 사령관·에이펙스 프로토콜) 반영 (2026-12 확인).
+ *   신규 항목의 한글 이름은 공식 한글명을 찾지 못해 임시로 옮긴 것이다.
  * - 브랜드 탤런트·속성 최대치: 게임 내 수치를 기억에 의존한 근사치. 타이틀 업데이트로 바뀌면 여기만 고친다.
  * 조건부 효과(스택형 탤런트 등)는 "최대 스택/상시 발동"을 가정한 값으로 넣었다.
  */
@@ -324,10 +326,10 @@ export const GEAR_SETS: GearSet[] = [
     threePiece: s("wh", 15),
     fourPiece: {
       name: "경악",
-      bonus: { note: "헤드샷 시 펄스, 펄스된 적 명중마다 피해 1.1% 증폭·보너스 방어도 1%, 최대 50중첩 (최대 중첩 가정)" },
+      bonus: { note: "헤드샷 시 펄스, 펄스된 적 명중마다 피해 1.1% 증폭·보너스 방어도 1.25%, 최대 50중첩, 초당 1중첩 감소 (최대 중첩 가정)" },
     },
     chest: { name: "최대 BPM", bonus: { note: "최대 중첩 50 → 100" } },
-    backpack: { name: "추위", bonus: { note: "중첩당 보너스 방어도 1% → 2%" } },
+    backpack: { name: "추위", bonus: { note: "중첩당 보너스 방어도 1.25% → 2.5%" } },
     ampScaling: (hasChest) => (hasChest ? 100 : 50) * 1.1,
   },
   {
@@ -335,20 +337,20 @@ export const GEAR_SETS: GearSet[] = [
     name: "사냥꾼의 격노",
     en: "Hunter's Fury",
     twoPiece: { stats: [{ stat: "smgDmg", value: 15 }, { stat: "shotgunDmg", value: 15 }] },
-    threePiece: { stats: [{ stat: "armorOnKill", value: 20 }], note: "처치 시 생명력 회복 +50%" },
+    threePiece: { stats: [{ stat: "armorOnKill", value: 35 }], note: "처치 시 생명력 회복 +100%" },
     fourPiece: {
       name: "최상위 포식자",
       bonus: {
         amps: [
-          { label: "최상위 포식자 (15m 이내)", value: 20 },
+          { label: "최상위 포식자 (15m 이내)", value: 35 },
           // 처치 시 무기 피해 5% 증폭이 복리로 최대 5중첩: 1.05^5
           { label: "최상위 포식자 처치 중첩 (5중첩)", value: 27.6 },
         ],
-        note: "15m 이내 적 피해 20% 증폭, 처치 시 5% 증폭 최대 5중첩 (최대 중첩 가정)",
+        note: "15m 이내 적 피해 35% 증폭, 처치 시 10m 내 방향감각 상실·5% 증폭 최대 5중첩 (최대 중첩 가정)",
       },
     },
     chest: { name: "무한한 허기", bonus: { note: "처치 중첩 지속시간 10초 → 30초" } },
-    backpack: { name: "압도적인 힘", bonus: { note: "처치 시 방향감각 상실 반경 5m → 10m" } },
+    backpack: { name: "압도적인 힘", bonus: { note: "처치 시 방향감각 상실 반경 10m → 20m" } },
   },
   {
     id: "negotiator",
@@ -360,11 +362,11 @@ export const GEAR_SETS: GearSet[] = [
       name: "적대적 교섭",
       bonus: {
         stats: [{ stat: "chd", value: 100 }],
-        note: "치명타로 징표를 남긴 적들에게 피해 60% 전파 (단일 표적 DPS 미반영), 징표 대상 처치 시 전투 종료까지 치명타 피해 +10%, 최대 10중첩 (최대 중첩 가정)",
+        note: "치명타로 징표를 남긴 적들에게 피해 65% 전파 (단일 표적 DPS 미반영), 징표 대상 처치 시 전투 종료까지 치명타 피해 +10%, 최대 10중첩 (최대 중첩 가정)",
       },
     },
     chest: { name: "물 반 고기 반", bonus: { note: "징표 개수 3개 → 5개" } },
-    backpack: { name: "임계 수치", bonus: { note: "징표 대상 전파 피해 60% → 112%" } },
+    backpack: { name: "임계 수치", bonus: { note: "징표 대상 전파 피해 65% → 122%" } },
   },
   {
     id: "aces",
@@ -407,11 +409,11 @@ export const GEAR_SETS: GearSet[] = [
     id: "foundry",
     name: "주조소의 방패",
     en: "Foundry Bulwark",
-    twoPiece: s("armorPct", 10),
+    twoPiece: { stats: [{ stat: "armorPct", value: 10 }], note: "탄환당 위협 수준 +150%" },
     threePiece: { stats: [{ stat: "armorRegenPct", value: 1 }], note: "방패 생명력 +50%" },
-    fourPiece: { name: "현장 수리", bonus: { note: "자신·방패가 받은 피해의 25%를 10초에 걸쳐 양쪽 모두 회복" } },
-    chest: { name: "개선된 재료", bonus: { note: "현장 수리 회복 25% → 35%" } },
-    backpack: { name: "정제 공정", bonus: { note: "현장 수리 시간 10초 → 5초" } },
+    fourPiece: { name: "현장 수리", bonus: { note: "자신·방패가 받은 피해의 35%를 5초에 걸쳐 양쪽 모두 회복" } },
+    chest: { name: "개선된 재료", bonus: { note: "현장 수리 회복 35% → 50%" } },
+    backpack: { name: "정제 공정", bonus: { note: "현장 수리 시간 5초 → 3초" } },
   },
   {
     id: "ongoing-directive",
@@ -544,11 +546,11 @@ export const GEAR_SETS: GearSet[] = [
     id: "aegis",
     name: "아이기스",
     en: "Aegis",
-    twoPiece: s("health", 70),
+    twoPiece: { stats: [{ stat: "health", value: 100 }], note: "탄환당 위협 수준 +150%" },
     threePiece: s("armorPct", 15),
-    fourPiece: { name: "극기", bonus: { note: "자신을 조준 중인 적 하나당 대미지 저항 +4%, 최대 3중첩" } },
+    fourPiece: { name: "극기", bonus: { note: "자신을 조준 중인 적 하나당 대미지 저항 +5%, 최대 3중첩, 그룹 요원 수(X)에 따라 1.X배" } },
     chest: { name: "기만", bonus: { note: "미끼를 조준 중인 적도 극기에 반영" } },
-    backpack: { name: "폴리에틸렌 장갑판", bonus: { note: "대미지 저항 4% → 5%" } },
+    backpack: { name: "폴리에틸렌 장갑판", bonus: { note: "대미지 저항 5% → 8%" } },
   },
   {
     id: "breaking-point",
@@ -588,7 +590,7 @@ export const GEAR_SETS: GearSet[] = [
     en: "Measured Assembly",
     twoPiece: s("skillHaste", 15),
     threePiece: { stats: [{ stat: "repair", value: 60 }, { stat: "explosiveRes", value: 40 }] },
-    fourPiece: { name: "집합", bonus: { note: "하이브·스마트 엄폐물 범위 내 아군당 스킬 등급 +1, 적 박격포·스킬 파괴" } },
+    fourPiece: { name: "집합", bonus: { note: "하이브·스마트 엄폐물 범위 내 아군당 스킬 등급 +2, 6등급에서 아군이 4초 머물면 15초 과충전, 적 박격포·스킬 파괴" } },
     chest: { name: "하이브마인드", bonus: { note: "과충전 재사용 40초 → 25초" } },
     backpack: { name: "스마트 협력", bonus: { note: "적 스킬 파괴 재사용 10초 → 1초" } },
   },
@@ -598,7 +600,7 @@ export const GEAR_SETS: GearSet[] = [
     en: "Tipping Scales",
     twoPiece: s("magSize", 30),
     threePiece: s("lmgDmg", 30),
-    fourPiece: { name: "출력 제어", bonus: { note: "사격 시 중첩당 무기 조작력 +0.5%, 치명타 대미지 +4%, 최대 50중첩 (최대 중첩 가정)" } },
+    fourPiece: { name: "출력 제어", bonus: { note: "사격 시 중첩당 무기 조작력 +0.5%, 치명타 대미지 +4%, 최대 50중첩, 사격하지 않으면 초당 4중첩 감소 (최대 중첩 가정)" } },
     chest: { name: "지속성", bonus: { note: "최대 중첩 50 → 75" } },
     backpack: { name: "눈덩이", bonus: { note: "중첩당 치명타 대미지 4% → 7%" } },
     scaledStats: (hasChest, hasBackpack) => {
@@ -615,11 +617,11 @@ export const GEAR_SETS: GearSet[] = [
     en: "Concentrated Company",
     twoPiece: s("wd", 10),
     threePiece: s("wh", 30),
-    fourPiece: { name: "동료애", bonus: { note: "징표 대상 처치에 기여한 아군·스킬당 무기 대미지·치명타 대미지 +3% 중첩 (10중첩 가정, 최대 35)" } },
+    fourPiece: { name: "동료애", bonus: { note: "징표 대상 처치에 기여한 아군·스킬당 무기 대미지 +4%·치명타 대미지 +3% 중첩 (10중첩 가정, 최대 35)" } },
     chest: { name: "모두를 위한 하나", bonus: { note: "징표 개수 4 → 8" } },
-    backpack: { name: "하나를 위한 모두", bonus: { note: "중첩당 무기 대미지 3% → 6%" } },
+    backpack: { name: "하나를 위한 모두", bonus: { note: "중첩당 무기 대미지 4% → 7%" } },
     scaledStats: (_hasChest, hasBackpack) => [
-      { stat: "wd", value: 10 * (hasBackpack ? 6 : 3) },
+      { stat: "wd", value: 10 * (hasBackpack ? 7 : 4) },
       { stat: "chd", value: 30 },
     ],
   },
@@ -629,8 +631,8 @@ export const GEAR_SETS: GearSet[] = [
     en: "Core Strength",
     twoPiece: s("wh", 10),
     threePiece: { stats: [{ stat: "wd", value: 5 }, { stat: "armorPct", value: 5 }], note: "스킬 효율 +5%" },
-    fourPiece: { name: "코어 운동", bonus: { note: "각 코어가 나머지 두 코어 보너스의 40%를 받음 (미반영), 백팩 외 부위는 무작위 코어" } },
-    chest: { name: "내부 코어", bonus: { note: "다른 코어 보너스 40% → 75%" } },
+    fourPiece: { name: "코어 운동", bonus: { note: "각 코어가 나머지 두 코어 보너스의 50%를 받음 (미반영, 스킬 등급은 스킬 효율 15%로 환산), 백팩 외 부위는 무작위 코어" } },
+    chest: { name: "내부 코어", bonus: { note: "다른 코어 보너스 50% → 80%" } },
     backpack: { name: "외부 코어", bonus: { note: "핵심 속성 3개를 보유한 백팩" } },
   },
   {
@@ -649,9 +651,55 @@ export const GEAR_SETS: GearSet[] = [
     en: "Ember Engine",
     twoPiece: { note: "스킬 효율 +8%" },
     threePiece: s("status", 30),
-    fourPiece: { name: "자연 발화", bonus: { note: "상태이상 효과가 40% 확률로 화상 추가 부여" } },
-    chest: { name: "발화점", bonus: { note: "화상 적용 확률 +20%" } },
-    backpack: { name: "백열", bonus: { note: "화상 대미지 디버프 지속시간 +50%" } },
+    fourPiece: { name: "자연 발화", bonus: { note: "상태이상 효과가 40% 확률로 화상 추가 부여, 처음 효과가 화상이면 그 화상 동안 화상 대미지 +25%" } },
+    chest: { name: "발화점", bonus: { note: "화상 적용 확률 40% → 60%" } },
+    backpack: { name: "백열", bonus: { note: "화상 지속시간 +50%" } },
+  },
+  // ── Y8S4 스피어폴·센트럴 파크의 메아리 신규 세트 (한글 이름은 임시 번역) ──
+  {
+    id: "field-general",
+    name: "야전 사령관",
+    en: "Field General",
+    twoPiece: s("wh", 15),
+    threePiece: { stats: [{ stat: "armorPct", value: 10 }, { stat: "skillTier", value: 1 }] },
+    fourPiece: {
+      name: "도움의 손길",
+      bonus: {
+        amps: [{ label: "도움의 손길 (징표 대상)", value: 40 }],
+        note: "아군마다 마지막으로 피해를 준 적에게 징표, 징표 대상 피해 40% 증폭. 징표 대상 처치에 기여하면 10초 동안 모든 아군 스킬 등급당 스킬 효율 +10%, 전체 방어도 200% 보너스 방어도, 엄폐 밖 표적 피해 +30% (상시 가정). 60초마다 방어구 키트 지급",
+      },
+    },
+    chest: { name: "전격전", bonus: { note: "엄폐 밖 표적 피해 보너스 30% → 45%" } },
+    backpack: { name: "물 당번", bonus: { note: "방어구 키트 지급 주기 60초 → 30초" } },
+    scaledStats: (hasChest) => [{ stat: "dtooc", value: hasChest ? 45 : 30 }],
+  },
+  {
+    id: "apex-protocol",
+    name: "에이펙스 프로토콜",
+    en: "Apex Protocol",
+    twoPiece: { stats: [{ stat: "wd", value: 10 }, { stat: "skillDmg", value: 10 }] },
+    threePiece: { stats: [{ stat: "wh", value: 15 }, { stat: "hazard", value: 15 }] },
+    fourPiece: {
+      name: "에이펙스 엔진",
+      bonus: {
+        note: "무기 적중으로 중첩, 50중첩이면 모두 소모해 60초 동안 스킬 등급 +1·무기 대미지 +65% 보너스 1중첩(최대 3) 획득, 활성 스킬 재사용 대기 10초 감소. 5초마다 10중첩 감소 (보너스 1중첩 상시 가정)",
+      },
+    },
+    chest: {
+      name: "비어 오버라이드",
+      bonus: { amps: [{ label: "비어 오버라이드 (징표 대상)", value: 20 }], note: "최대 중첩일 때 스킬로 피해를 준 적에게 10초 징표, 징표 대상 피해 20% 증폭" },
+    },
+    backpack: { name: "비어 페일세이프", bonus: { note: "에이펙스 엔진 보너스 중첩당 처치 시 방어도 +5%, 스킬 대미지 +10%" } },
+    scaledStats: (_hasChest, hasBackpack) => [
+      { stat: "skillTier", value: 1 },
+      { stat: "wd", value: 65 },
+      ...(hasBackpack
+        ? [
+            { stat: "armorOnKill" as const, value: 5 },
+            { stat: "skillDmg" as const, value: 10 },
+          ]
+        : []),
+    ],
   },
 ];
 

@@ -69,7 +69,7 @@ export const EXOTIC_GEAR: ExoticGear[] = [
     ["rugged-gauntlet", "러기드 건틀릿", "Rugged Gauntlet", "red", ["chc", "chd"], false, "강철의 손아귀", "무기 조작력 +50%", stat("wh", 50)],
     ["exodus", "엑소더스 장갑", "Exodus", "red", ["chc", "chd"], false, "연막 전술", "방어도 소진 시 연막탄으로 3초 동안 모습 감춤", none],
     ["overdogs", "오버독스", "Overdogs", "red", ["chc", "chd"], false, "가장 약한 고리", "가장 낮은 등급의 적에 대한 무기 대미지 30% 증폭", amp("가장 약한 고리", 30)],
-    ["loaded-for-bear", "맹수 사냥 준비", "Loaded for Bear", "any", ["any", "any"], false, "애프터번", "적중마다 적에게 중첩(적 하나당 최대 20), 재장전·무기 교체 시 모두 소모해 중첩당 무기 대미지 85% 피해 (마스터 클라이맥스 임무 보상, 단일 표적 DPS 미반영)", none],
+    ["loaded-for-bear", "완전무장", "Loaded for Bear", "any", ["any", "any"], false, "애프터번", "적중마다 적에게 중첩(적 하나당 최대 20), 재장전·무기 교체 시 모두 소모해 중첩당 무기 대미지 85% 피해 (마스터 클라이맥스 임무 보상, 단일 표적 DPS 미반영)", none],
   ]),
   ...rows("holster", [
     ["dodge-city", "닷지 시티의 총잡이 권총집", "Dodge City Gunslinger's Holster", "red", ["wh", "hsd"], false, "속사", "권총 수납 중 중첩, 교체 후 첫 탄환이 중첩당 +10% 대미지 헤드샷", none],
@@ -93,8 +93,8 @@ export function findExoticGear(id: string): ExoticGear | undefined {
 }
 
 /**
- * 특급 보호장구 이미지. 나무위키 "톰 클랜시의 디비전 2/특급 장비" 문서에 올라온 이미지를 그대로 링크한다 (2026-10 확인).
- * 값은 https://i.namu.wiki/i/ 뒤의 파일 키(.webp 제외)이고, "/"로 시작하면 public/의 로컬 이미지다.
+ * 특급 보호장구 이미지. 게임 화면에서 장비만 따서 검은 배경 256×256으로 맞춰 public/division/gear/에 뒀다 (2026-12).
+ * 값이 "/"로 시작하지 않으면 나무위키(i.namu.wiki/i/ 뒤의 파일 키)로 링크한다.
  * 이미지가 없는 장비는 부위 실루엣으로 대신한다.
  */
 export const EXOTIC_GEAR_IMAGES: Record<string, string> = {
@@ -103,23 +103,23 @@ export const EXOTIC_GEAR_IMAGES: Record<string, string> = {
   "catharsis": "/division/gear/catharsis.webp",
   "the-catalyst": "/division/gear/the-catalyst.webp",
   "tinkerer": "/division/gear/tinkerer.webp",
-  "acostas-go-bag": "PLujKC4Jp2k-2mwJ8VisFofmZLf9SD0lvi-Hg6qcETFracGl6ks6syvs9EVJyV2tB73h9osocRcaXC0PKFFcIzd6YzoXltlQzkyxlAVxaRTH-ZztzjiL99BDxzMQk-tmzs-iV7_MQkOCOpJ0x6KxyQ",
-  "memento": "sfvN6SNoMLmmIU5MDYkxR3XFLzYTm8kaLjjhejXxCBT6G-5mfsRYr0RGFvu-bZWiRZOGOClH4_b6BEkzRaFBKtYcmE9ODB7KxIDq__wh1rPBvvzuH8M_sDsVdVxsCpI8ITEl4FDBKEdxo4YDs3UecQ",
-  "birdies-quick-fix": "fDJH2K5aNt9N3OzlfXt2_U5a6J2bWebuhhaoS4a_30W5WwN-TmlbW2XEMM2ynp0kxWKmjNJ2uAwabvH-HuHcSzuvtzzfToinawmImALIhWZAOg5fngJrRnowwWCWbBtUUXB3EIqZisqEYTiaRXPjbQ",
-  "sarru": "gsE2PVDbpg2Wl-IabStoEIb4eLr2d9jrvwNCwVJOm20xDSjYNAtmj4KuOiHT3wlOSx4fz41FCOGE4Z0PZA25ZgiAm2_6SiZk87jCx7Xsrf53GliY45-lnStQUr3AkaEWF6C0UoRqVTRvLlUqbm3egQ",
-  "tardigrade": "lfgqj29v1ApZeu0ItfedDRhzDZcDJSc_YtSS9FHMcvuxYhmP_ayJz_wvyeAh_nMd9eLzjwhYpb4FpGIMqVgOPaD2I2UlHCdRvnxzQaAl78KfW38oJvEeK2Sb7E-i9cTCi3LR-_9bBCodjO6Dq2dW_Q",
-  "ridgeways-pride": "FMzaJ4t-IaMwQEzGbSohEiyFEKTTFsZZsD-IvSDfnR1tmCVTxY7hTLXwAWmCHKWoLKBlUQtbiBwYOzfqOVyc1p16qNieYurf0COox0aKN08vqy0GkBMV1Xbi1cNAsxyva2dmRWwaQMtYO4A13fFsxw",
-  "collector": "80c8zsXG2FqTTzIOBLaYWvn3s-RzCfcAdauUrSnsGZgCAhP9_JRH8qXaJnzXaVqr3u4Ms1D6DDFB0uKyjMwWUds9pVVAfSWEqseXEh2MRFXWHHcot36sPpbrW_PswSLq7ldR3CZErN0vq_Dd0VRNag",
-  "provocator": "TDQFrd0HIUQM8p6oh-nWw-IX-qnaFRE9TAoSTfwpOHbIetkHs2U8pZ3Z___oHLAUT0lFFzjw3KuBPYoMtDwfAau2RW9tZvg1EaTPYDpALc-r3Rq_T0-N2dqPQWpOhwf0hAUqhai8fMA0w2x4h2lEPQ",
-  "beacon": "UUiiYVY-1-xgoS7PtD3wXAa6t_1_VOAiBEH6Dx4kORVj31BacpGsLUQ6vJwc1XcjQ6QJrVni6l2NrLh58EFtj4-ByF8yeGwkgMCTKpk67uLCwxot-Y3yziiDPn7LE8I4f4mEv3LHpmjzea6UqMfPdw",
-  "iron-will": "kS5pGaexkznSLPM9jlsZv4HO2hrvFd5lsmcKm3QWywDf9N8fFE7CSASRt41vcU5fhIpJF-MOrq26Y6doX9KYiQjZBGbnR42g1F0vpMb6kD1dVH1McL_zjbSP-TJj4WR7On12p-tQ_ZEclqlDF7eYFQ",
+  "acostas-go-bag": "/division/gear/acostas-go-bag.webp",
+  "memento": "/division/gear/memento.webp",
+  "birdies-quick-fix": "/division/gear/birdies-quick-fix.webp",
+  "sarru": "/division/gear/sarru.webp",
+  "tardigrade": "/division/gear/tardigrade.webp",
+  "ridgeways-pride": "/division/gear/ridgeways-pride.webp",
+  "collector": "/division/gear/collector.webp",
+  "provocator": "/division/gear/provocator.webp",
+  "beacon": "/division/gear/beacon.webp",
+  "iron-will": "/division/gear/iron-will.webp",
   "btsu-data-gloves": "/division/gear/btsu-data-gloves.webp",
   "exodus": "/division/gear/exodus.webp",
-  "overdogs": "N_TBe5gbBLl-mBfTYg1NBFW547QzPYLQJHmFD4WiQF1OqEYR-9_3Hiy_mOhrWcwkyqvBg4Q_jJAbrBpe1QF7BT_NY4Xl61-uLEOw2_m59gg5Ds6bCuQOzH63gcwo8kOodwK3FT3Qkh6ZLAcLgn84rw",
-  "dodge-city": "9ArypkBITFNvvnsodqzHgzVJ8PD15JkDV027X2wSkKHVvDHQbxbmSTJhKPK51_nV_wLzCfC8BBSnhvF3mbod08ZkgM6GZFM9-LE-8j9xBdSvAfTTVHqD0Dm0MDCWpqnF2AwFd9qcCrOZlI2CU0G6Hw",
-  "imperial-dynasty": "mqNL93aPU41Vk_HyQfpniNSC8t7A__6qm3eY8NXdQuGp6UefDwID5v10oiZU7_407byC3ViCOZ5Y4ee4KxLF-JtekLwVVMk9mPYBgpENy_2PoF2ejqcIkAalvaLzWSg4oWivlJFqELnSlHps9iCx5A",
-  "sawyers-kneepads": "TfcmMfd7p081VzPnJc5SRdIIUHdodrKhP3xp7TOknPMrUl-0jLhVxcsIhnK_6E0LJU6-17rn2lA9ZHIs_IRO-JN02eCBDgAUgGuXJcoerQC0HjVJU11lZrM4Z8EgF-j3ipI4KUwJbjNsf5B6GFZ2UQ",
-  "ninjabike-kneepads": "yLB1PHS7fF5hhxH58yZ9yrlSZzCzTBJsSbbh0HwOsiJDvZPci66kul4LzT-zNEbx89btbtSrwVMbVT7YIlXcJxZ7qdBjWYZz0xd0d9SjSgD5Igso7iqL3w6Kfe4UZ-bw5eNCWgcYC86IXhKrRZlKZA",
+  "overdogs": "/division/gear/overdogs.webp",
+  "dodge-city": "/division/gear/dodge-city.webp",
+  "imperial-dynasty": "/division/gear/imperial-dynasty.webp",
+  "sawyers-kneepads": "/division/gear/sawyers-kneepads.webp",
+  "ninjabike-kneepads": "/division/gear/ninjabike-kneepads.webp",
   // 아래 로컬 이미지는 게임 화면·홍보 이미지에서 장비만 따서 검은 배경 256×256으로 맞춘 것이다
   "investor": "/division/gear/investor.webp",
   "ninjabike-backpack": "/division/gear/ninjabike-backpack.webp",
@@ -131,6 +131,10 @@ export const EXOTIC_GEAR_IMAGES: Record<string, string> = {
   "nimble-holster": "/division/gear/nimble-holster.webp",
   "blacklisters": "/division/gear/blacklisters.webp",
   "nurses-kneepads": "/division/gear/nurses-kneepads.webp",
+  "acostas-kneepads": "/division/gear/acostas-kneepads.webp",
+  "harrier-pride": "/division/gear/harrier-pride.webp",
+  "forward-observer": "/division/gear/forward-observer.webp",
+  "loaded-for-bear": "/division/gear/loaded-for-bear.webp",
 };
 
 export function exoticGearImage(id: string): string | undefined {

@@ -6,7 +6,7 @@ import { exoticGearImage } from "@/data/division-exotic-gear";
 import { GearSlotIcon } from "./GearSlotIcon";
 
 /**
- * 특급 보호장구 이미지 (나무위키). 홍보 이미지라 정사각형으로 가운데를 잘라 쓴다.
+ * 특급 보호장구 이미지 (검은 배경 정사각형 로컬 이미지).
  * 이미지가 없거나 못 불러오면 빨간 부위 실루엣으로 대신한다.
  */
 export function ExoticGearImage({ id, slot, className = "h-12 w-12" }: { id: string; slot: GearSlotId; className?: string }) {

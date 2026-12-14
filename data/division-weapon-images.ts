@@ -198,6 +198,7 @@ export const WEAPON_IMAGES: Record<string, string> = {
   "the-ratel": "/division/weapons/the-ratel.webp",
   "big-alejandro": "/division/weapons/big-alejandro.webp",
   overlord: "/division/weapons/overlord.webp",
+  august: "/division/weapons/august.webp",
 };
 
 /** 무기 이미지 경로. 없으면 같은 이름의 기반 일반 무기 이미지를 쓴다 */

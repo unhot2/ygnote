@@ -5,7 +5,7 @@
  * - attr: 고유 속성. 부가 속성 한 칸을 대신하므로 나머지 부가 속성은 1칸
  * - talent: 고유 특수효과. 조건부 효과라 "조건부 효과 적용" 토글을 따른다
  * 단일 표적 DPS로 환산하기 어려운 효과는 note로만 보여준다.
- * Y8S4(스피어폴) 신규 네임드 4종 추가 (2026-12 확인, 한글 이름은 공식 한글명을 찾지 못해 임시로 옮김).
+ * Y8S4(스피어폴) 신규 네임드 4종 추가 (2026-12 확인). 번성·원기왕성·흡수는 게임 내 이름, 마그넷은 임시 이름.
  */
 import type { Bonus, GearSlotId, StatKey } from "./division-gear";
 
@@ -99,7 +99,7 @@ export const NAMED_ITEMS: NamedItem[] = [
     ["firm-handshake", "굳은 악수", "Firm Handshake", "소콜로프 상사", "+16% 상태이상 효과", stat("status", 16)],
     ["motherly-love", "모성애", "Motherly Love", "알프스 정상 군수산업", "+25% 스킬 생명력", none],
     ["eagles-grasp", "이글의 손아귀", "Eagle's Grasp", "즈비아도프카 Sp. z o.o.", "+15% 무기 조작력", stat("wh", 15)],
-    ["thrive", "스라이브", "Thrive", "길라 가드", "+50% 생명력", stat("health", 50)],
+    ["thrive", "번성", "Thrive", "길라 가드", "+50% 생명력", stat("health", 50)],
   ]),
   ...rows("holster", "attr", [
     ["claws-out", "날카로운 발톱", "Claws Out", "와이번 웨어", "+500% 근접 대미지, +11% 권총 대미지", stat("pistolDmg", 11)],
@@ -108,8 +108,8 @@ export const NAMED_ITEMS: NamedItem[] = [
     ["picaros-holster", "피사로의 권총집", "Picaro's Holster", "브라조스 데 아쿼버스", "+10% 무기 대미지", stat("wd", 10)],
     ["spot-on", "정확한 타격", "Spot-On", "도시 감시병", "+38% 명중률", stat("accuracy", 38)],
     ["salvo", "탄두", "Salvo", "유닛 합금", "+5% 발사 속도", stat("rof", 5)],
-    ["siphon", "사이펀", "Siphon", "벨스톤 무기고", "+30% 받는 수리량", stat("incomingRepairs", 30)],
-    ["hearty", "하티", "Hearty", "팰리세이드 제강소", "+50% 생명력", stat("health", 50)],
+    ["siphon", "흡수", "Siphon", "벨스톤 무기고", "+30% 받는 수리량", stat("incomingRepairs", 30)],
+    ["hearty", "원기왕성", "Hearty", "팰리세이드 제강소", "+50% 생명력", stat("health", 50)],
   ]),
   ...rows("kneepads", "attr", [
     ["emperors-guard", "황제의 근위병", "Emperor's Guard", "무라카미 산업", "+1% 방어도 재생", stat("armorRegenPct", 1)],

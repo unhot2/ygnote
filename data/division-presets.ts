@@ -82,7 +82,7 @@ export const BUILD_PRESETS: BuildPreset[] = [
       {
         mask: ["set", "striker", "red", ["chc"], "chd"],
         chest: ["brand", "sombra", "red", ["chc", "chd"], "chd", "obliterate"],
-        backpack: ["exotic", "memento", "red", ["chc", "chd"], "chd"],
+        backpack: ["exotic", "memento", "red", [], "chd"],
         gloves: ["set", "striker", "red", ["chc"]],
         holster: ["set", "striker", "red", ["chd"]],
         kneepads: ["set", "striker", "red", ["chd"]],
@@ -134,7 +134,7 @@ export const BUILD_PRESETS: BuildPreset[] = [
       {
         mask: ["set", "hunters-fury", "red", ["chc"], "chd"],
         chest: ["brand", "sokolov", "red", ["chc", "chd"], "chd", "intimidate"],
-        backpack: ["exotic", "memento", "red", ["chc", "chd"], "chd"],
+        backpack: ["exotic", "memento", "red", [], "chd"],
         gloves: ["set", "hunters-fury", "red", ["chc"]],
         holster: ["set", "hunters-fury", "red", ["chd"]],
         kneepads: ["set", "hunters-fury", "red", ["chd"]],

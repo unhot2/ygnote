@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 야전 사령관: 큰 X 위아래 별, 양옆 F·G (게임 내 세트 엠블럼을 따라 그림) -->
+  <g fill="#3fe08a">
+    <path d="M14 8 L32 8 L50 36 L68 8 L86 8 L59 50 L86 92 L68 92 L50 64 L32 92 L14 92 L41 50 Z" />
+    <path d="M50 6 L52.6 12.4 L59.5 12.9 L54.2 17.3 L55.9 24 L50 20.3 L44.1 24 L45.8 17.3 L40.5 12.9 L47.4 12.4 Z" />
+    <path d="M50 76 L52.6 82.4 L59.5 82.9 L54.2 87.3 L55.9 94 L50 90.3 L44.1 94 L45.8 87.3 L40.5 82.9 L47.4 82.4 Z" />
+  </g>
+  <g fill="#3fe08a" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="22" text-anchor="middle">
+    <text x="13" y="58">F</text>
+    <text x="87" y="58">G</text>
+  </g>
+</svg>

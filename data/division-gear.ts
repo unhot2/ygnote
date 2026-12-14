@@ -168,15 +168,15 @@ export interface Brand {
 const s = (stat: StatKey, value: number): Bonus => ({ stats: [{ stat, value }] });
 
 export const BRANDS: Brand[] = [
-  { id: "511", name: "5.11 Tactical", en: "5.11 Tactical", bonuses: [s("health", 10), s("incomingRepairs", 15), s("hazard", 10)] },
+  { id: "511", name: "5.11 Tactical", en: "5.11 Tactical", bonuses: [{ note: "정예 대상 방호도 +12%" }, { note: "위협 수준 증가 +100%" }, { note: "상태이상 저항 +30%" }] }, // 게임 내 툴팁 기준 (2026-12 확인)
   { id: "airaldi", name: "아이랄디 홀딩", en: "Airaldi Holdings", bonuses: [s("mmrDmg", 10), s("hsd", 10), s("dta", 5)] },
   { id: "alps", name: "알프스 정상 군수산업", en: "Alps Summit Armament", bonuses: [s("repair", 15), s("skillDur", 20), s("skillHaste", 10)] },
   { id: "badger", name: "배저 터프", en: "Badger Tuff", bonuses: [s("shotgunDmg", 10), s("armorPct", 5), s("armorOnKill", 10)] },
-  { id: "ceska", name: "체코 중공업 유한회사", en: "Česká Výroba s.r.o.", bonuses: [s("chc", 10), s("hazard", 10), s("health", 10)] },
+  { id: "ceska", name: "체코 중공업 유한회사", en: "Česká Výroba s.r.o.", bonuses: [s("chc", 8), s("shotgunDmg", 24), { note: "상태이상 저항 +30%" }] }, // 게임 내 툴팁 기준 (2026-12 확인)
   { id: "china", name: "차이나 경공업", en: "China Light Industries", bonuses: [s("explosiveDmg", 15), s("skillHaste", 10), s("status", 10)] },
   { id: "douglas", name: "더글라스 & 하딩", en: "Douglas & Harding", bonuses: [s("pistolDmg", 20), s("stability", 10), s("accuracy", 10)] },
   { id: "fenris", name: "펜리르 그룹 AB", en: "Fenris Group AB", bonuses: [s("arDmg", 10), s("reload", 10), s("stability", 10)] },
-  { id: "gila", name: "길라 가드", en: "Gila Guard", bonuses: [s("armorPct", 5), s("health", 10), s("armorRegenPct", 1)] },
+  { id: "gila", name: "길라 가드", en: "Gila Guard", bonuses: [s("armorPct", 5), { note: "상태이상 저항 +20%" }, s("armorRegenPct", 2)] }, // 게임 내 툴팁 기준 (2026-12 확인)
   { id: "golan", name: "골란 기어 유한회사", en: "Golan Gear Ltd", bonuses: [s("status", 10), s("armorRegenPct", 1), s("armorPct", 5)] },
   { id: "sombra", name: "그루포 솜브라 주식회사", en: "Grupo Sombra S.A.", bonuses: [s("chd", 15), s("explosiveDmg", 15), s("hsd", 10)] },
   { id: "hana", name: "하나-U 기업", en: "Hana-U Corporation", bonuses: [s("skillHaste", 10), s("skillDmg", 10), s("wd", 5)] },
@@ -276,6 +276,12 @@ export const EXTRA_BRAND_BANNERS: Record<string, string> = {
   "이미넌스 군수산업": "6/6e/Imminence_Armaments.png",
   "브라조스 데 아쿼버스": "8/81/Brazos_de_Arcabuz.png",
   "샤이니 멍키 보호장구": "a/a2/Shiny_Monkey_Gear.png",
+};
+
+/** 위키 배너가 없는 기어세트의 엠블럼. 게임 내 엠블럼을 보고 직접 그린 SVG를 public/에 뒀다 */
+export const GEAR_SET_EMBLEMS: Record<string, string> = {
+  "apex-protocol": "/division/sets/apex-protocol.svg",
+  "field-general": "/division/sets/field-general.svg",
 };
 
 export function wikiImage(path: string, width: number): string {
@@ -678,7 +684,7 @@ export const GEAR_SETS: GearSet[] = [
     name: "에이펙스 프로토콜",
     en: "Apex Protocol",
     twoPiece: { stats: [{ stat: "wd", value: 10 }, { stat: "skillDmg", value: 10 }] },
-    threePiece: { stats: [{ stat: "wh", value: 15 }, { stat: "hazard", value: 15 }] },
+    threePiece: { stats: [{ stat: "wh", value: 15 }], note: "상태이상 저항 +15%" }, // 게임 내 툴팁 기준
     fourPiece: {
       name: "에이펙스 엔진",
       bonus: {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BRAND_IMAGES, EXTRA_BRAND_BANNERS, GEAR_SET_IMAGES, wikiImage } from "@/data/division-gear";
+import { BRAND_IMAGES, EXTRA_BRAND_BANNERS, GEAR_SET_EMBLEMS, GEAR_SET_IMAGES, wikiImage } from "@/data/division-gear";
 import { findNamed, namedBrand, type GearPiece } from "@/lib/division/build";
 
 /**
@@ -41,6 +41,9 @@ export function GearLogo({
     source === "set" ? GEAR_SET_IMAGES[id]?.banner : brandId ? BRAND_IMAGES[brandId]?.logo : undefined;
   // 배너에서 원형 엠블럼만 잘라 쓰는 이미지: 기어세트, 그리고 BRANDS에 없는 브랜드의 네임드
   const banner = source === "set" ? path : named && !brandId ? EXTRA_BRAND_BANNERS[named.brand] : undefined;
+  // 위키 배너가 없는 기어세트는 직접 그린 엠블럼(초록 문양, 배경 없음)을 로고처럼 보여준다
+  const emblem = source === "set" ? GEAR_SET_EMBLEMS[id] : undefined;
+  const logoSrc = emblem ?? (path ? wikiImage(path, 120) : undefined);
   // 로고가 없는 네임드는 장비 이름 대신 브랜드 이름 앞글자를 보여준다
   const fallback = (named?.brand ?? name).slice(0, 2);
 
@@ -76,15 +79,17 @@ export function GearLogo({
         bare ? "opacity-70 mix-blend-screen" : "bg-[#0b111d]"
       } ${named && !bare ? "ring-2 ring-amber-400" : ""} ${className}`}
     >
-      {path && !failed ? (
+      {logoSrc && !failed ? (
         // 외부(팬덤 위키) 이미지라 next/image 최적화 설정 없이 그대로 쓴다
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={wikiImage(path, 120)}
+          src={logoSrc}
           alt=""
           loading="lazy"
           onError={() => setFailed(true)}
           className={bare ? "h-full w-full object-contain" : "h-[80%] w-[80%] object-contain"}
+          // 장비 타일(bare)에서는 다른 기어세트 문양처럼 흰색으로 맞춘다
+          style={emblem && bare ? { filter: "grayscale(1) brightness(2.2)", padding: "10%" } : undefined}
         />
       ) : (
         <span className="text-xs font-bold text-white">{fallback}</span>

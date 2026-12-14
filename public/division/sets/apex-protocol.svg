@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 에이펙스 프로토콜: 산 봉우리와 반짝이는 별 (게임 내 세트 엠블럼을 따라 그림) -->
+  <g fill="#3fe08a">
+    <path d="M50 22 L92 84 L8 84 Z M50 47 L26 78 L38 78 L50 63 L62 78 L74 78 Z" fill-rule="evenodd" />
+    <path d="M50 26 L54 38 L66 42 L54 46 L50 58 L46 46 L34 42 L46 38 Z" />
+  </g>
+</svg>

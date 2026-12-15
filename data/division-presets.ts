@@ -246,6 +246,26 @@ export const BUILD_PRESETS: BuildPreset[] = [
     ),
   },
   {
+    id: "custom-infinite-regen-tank",
+    name: "무한 자힐 재생 탱커 (닌자바이크)",
+    category: "defense",
+    isNew: true,
+    tag: "직접 조합 · 초재생",
+    desc: "닌자바이크 백팩으로 길라 3셋·골란 2셋·벨스톤 2셋·황제의 근위병(+1% 재생)을 동시에 켜 매초 전체 방어도 4% + 고정 39,400이 자동 회복되는 탱커 조합",
+    build: preset(
+      {
+        mask: ["brand", "gila", "blue", ["armorRegen", "hazard"], "armorRegen"],
+        chest: ["named", "pointman", "blue", ["armorRegen", "hazard"], "armorRegen"],
+        backpack: ["exotic", "ninjabike-backpack", "red", [], "armorRegen"],
+        gloves: ["brand", "golan", "blue", ["armorRegen", "hazard"]],
+        holster: ["brand", "belstone", "blue", ["armorRegen", "hazard"]],
+        kneepads: ["named", "emperors-guard", "blue", ["armorRegen"]],
+      },
+      { primary: ["scorpio"], secondary: ["rock-n-roll"], sidearm: ["liberty"] },
+      { specialization: "technician", activeWeapon: "sidearm" },
+    ),
+  },
+  {
     id: "custom-capacitor-refractor-hybrid",
     name: "축전기 리프랙터 + 웨이브폼",
     category: "skill",

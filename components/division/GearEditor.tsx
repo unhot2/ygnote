@@ -22,6 +22,7 @@ import {
   emptyGearPiece,
   findNamed,
   formatStat,
+  isAllCoreGear,
   minorSlotCount,
   namedAttrLabel,
   namedBrand,
@@ -96,34 +97,22 @@ export function GearEditor({
   const setSource = (source: GearPiece["source"] | null) => {
     if (source === null) return onChange(null);
     if (piece?.source === source) return;
-    const firstId = listFor(source)[0].id;
-    if (!piece) {
-      onChange(applyExoticFixed(emptyGearPiece(source, firstId)));
-      return;
-    }
-    const count = minorSlotCount(source, firstId);
-    const minors = Array.from({ length: count }, (_, i) => piece.minors[i] ?? null);
-    onChange(
-      applyExoticFixed({
-        ...piece,
-        source,
-        id: firstId,
-        minors,
-        talent: source === "brand" ? piece.talent : null,
-      }),
-    );
+    onChange(applyExoticFixed(emptyGearPiece(source, listFor(source)[0].id)));
   };
 
   const update = (patch: Partial<GearPiece>) => piece && onChange({ ...piece, ...patch });
 
-  // 장비를 바꾸면 부가 속성 칸 수가 달라질 수 있어 고른 값은 살리고 길이만 맞춘다
+  // 목록 미리보기용(옵션 유지)과 실제 선택(초기화) 분리
   const candidate = (base: GearPiece, id: string): GearPiece => {
     const count = minorSlotCount(base.source, id);
     const minors = Array.from({ length: count }, (_, i) => base.minors[i] ?? null);
-    // 특급은 고정 코어·속성을 채워 넣는다
     return applyExoticFixed({ ...base, id, minors, talent: null });
   };
-  const selectItem = (id: string) => piece && onChange(candidate(piece, id));
+  const selectItem = (id: string) => {
+    if (!piece) return;
+    if (piece.id === id) return;
+    onChange(applyExoticFixed(emptyGearPiece(piece.source, id)));
+  };
 
   // 목록: 검색어·필터로 거르고, 지금 장비 대비 지속 DPS 변화(%)를 붙인다
   const baseDps = previewDps(piece);
@@ -213,10 +202,15 @@ export function GearEditor({
         const nextCore = (core ?? "red") as CoreId;
         update({ core: nextCore, customValues: nextCore === piece.core ? piece.customValues : clearCustom("core") });
       },
-      proto: protoFor("core", CORE_ATTRIBUTES[piece.core].effect),
-      customValue: customFor("core", CORE_ATTRIBUTES[piece.core].effect),
+      proto: isAllCoreGear(piece) ? undefined : protoFor("core", CORE_ATTRIBUTES[piece.core].effect),
+      customValue: isAllCoreGear(piece) ? undefined : customFor("core", CORE_ATTRIBUTES[piece.core].effect),
       // 특급 장비의 고정 코어는 바꿀 수 없다
-      locked: exotic && exotic.core !== "any" ? { label: CORE_ATTRIBUTES[piece.core].label } : undefined,
+      locked:
+        exotic && exotic.core === "all"
+          ? { label: "무기 데미지 +15% · 방어도 +170,000 · 스킬 티어 +1" }
+          : exotic && exotic.core !== "any"
+            ? { label: CORE_ATTRIBUTES[piece.core].label }
+            : undefined,
     });
     // 네임드 고유 효과가 속성 자리를 차지하면 속성 1에 고정으로 넣는다 (조끼·배낭은 탤런트 자리)
     const namedTakesTalent = named?.kind === "talent" && (slotId === "chest" || slotId === "backpack");

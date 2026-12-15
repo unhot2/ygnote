@@ -14,7 +14,7 @@ export interface ExoticGear {
   name: string;
   en: string;
   slot: GearSlotId;
-  core: CoreId | "any";
+  core: CoreId | "any" | "all";
   attrs: string[];
   /** 보호장구 개조 슬롯이 있는지 */
   mod: boolean;
@@ -49,8 +49,8 @@ export const EXOTIC_GEAR: ExoticGear[] = [
   ]),
   ...rows("backpack", [
     ["acostas-go-bag", "아코스타의 비상 가방", "Acosta's Go-Bag", "yellow", ["skillHaste", "skillDmg"], true, "손에 하나...", "수류탄 투척 시 돌려받고 15초 동안 스킬 등급 +1 (6등급이면 과충전)", none],
-    ["memento", "메멘토", "Memento", "any", [], true, "사살 확인", "처치 시 트로피 획득, 300초 동안 무기 대미지 +1%씩 최대 30중첩 (최대 중첩 가정)", stat("wd", 30)],
-    [NINJABIKE_BACKPACK_ID, "닌자바이크 메신저 백팩", "Ninjabike Messenger Backpack", "any", [], true, "팔방미인", "장착한 브랜드·기어세트 개수를 각각 1개씩 늘려 세트 효과를 잠금 해제", none],
+    ["memento", "메멘토", "Memento", "all", [], true, "사살 확인", "처치 시 트로피 획득, 300초 동안 무기 대미지 +1%씩 최대 30중첩 (최대 중첩 가정)", stats(["wd", 30], ["armorRegenPct", 3])],
+    [NINJABIKE_BACKPACK_ID, "닌자바이크 메신저 백팩", "Ninjabike Messenger Backpack", "all", [], true, "팔방미인", "장착한 브랜드·기어세트 개수를 각각 1개씩 늘려 세트 효과를 잠금 해제", none],
     ["birdies-quick-fix", "버디의 긴급 수리 팩", "Birdie's Quick Fix Pack", "yellow", ["skillHaste", "repair"], true, "전투 의무병", "소생 속도·하이브 효율 증가, 소생 성공 시 스킬 등급 +1", none],
     ["harrier-pride", "해리어 자부심", "Harrier Pride", "any", [], true, "재조정", "적중 3회마다 무기 대미지 +0.5% 중첩 (평균 +20% 가정)", stat("wd", 20)],
     ["sarru", "사루", "Sarru", "any", [], true, "미끼의 왕", "5초마다 달 형태가 바뀌며 모든 대미지 5~25% 증폭 (평균 15% 가정)", amp("미끼의 왕", 15)],

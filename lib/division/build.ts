@@ -215,13 +215,17 @@ export function emptyGearPiece(source: GearPiece["source"], id: string): GearPie
  * 특급 보호장구는 고정 코어·속성을 장비에 그대로 채워 넣는다.
  * 고를 수 있는 칸("any")은 기존 값을 살리고, 계산하지 않는 속성("text:")은 비워 둔다.
  */
+export function isAllCoreGear(piece: GearPiece | null | undefined): boolean {
+  return piece?.source === "exotic" && findExoticGear(piece.id)?.core === "all";
+}
+
 export function applyExoticFixed(piece: GearPiece): GearPiece {
   if (piece.source !== "exotic") return piece;
   const exotic = findExoticGear(piece.id);
   if (!exotic) return piece;
   return {
     ...piece,
-    core: exotic.core === "any" ? piece.core : exotic.core,
+    core: exotic.core === "any" ? piece.core : exotic.core === "all" ? "red" : exotic.core,
     minors: exotic.attrs.map((attr, i) => (attr === "any" ? piece.minors[i] ?? null : attr.startsWith("text:") ? null : attr)),
     mod: exotic.mod ? piece.mod : null,
     talent: null,
@@ -404,9 +408,17 @@ export function computeBuild(build: Build, extra: StatEffect[] = []): BuildResul
     const armorExpertise = Math.min(30, Math.max(0, Math.round(piece.expertise ?? 0)));
     const pieceBaseArmor = Math.round(slot.baseArmor * (1 + armorExpertise / 100));
     add("armor", pieceBaseArmor, `${slot.label} 기본 방어도${armorExpertise > 0 ? ` (심화 ${armorExpertise})` : ""}`);
-    cores[piece.core] += 1;
-    const core = CORE_ATTRIBUTES[piece.core].effect;
-    add(core.stat, gearStatValue(piece, "core", core.value), `${slot.label} 코어`);
+    if (isAllCoreGear(piece)) {
+      for (const c of ["red", "blue", "yellow"] as const) {
+        cores[c] += 1;
+        const ce = CORE_ATTRIBUTES[c].effect;
+        add(ce.stat, ce.value, `${slot.label} 코어`);
+      }
+    } else {
+      cores[piece.core] += 1;
+      const core = CORE_ATTRIBUTES[piece.core].effect;
+      add(core.stat, gearStatValue(piece, "core", core.value), `${slot.label} 코어`);
+    }
     piece.minors.slice(0, minorSlotCount(piece.source, piece.id)).forEach((minorId, i) => {
       const minor = MINOR_ATTRIBUTES.find((m) => m.id === minorId);
       if (!minor) return;

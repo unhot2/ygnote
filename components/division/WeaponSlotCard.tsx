@@ -139,11 +139,14 @@ export function WeaponSlotCard({
       {/* DPS 계산 기준 무기 표시·전환 */}
       <button
         type="button"
-        onClick={onActivate}
+        onClick={(e) => {
+          e.stopPropagation();
+          onActivate();
+        }}
         aria-pressed={active}
-        title={active ? "지금 DPS 계산 기준 무기예요" : "이 무기로 DPS 계산"}
-        className={`absolute right-1.5 top-1.5 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-          active ? "bg-orange-500 text-white" : "border border-gray-200 text-gray-400 hover:border-orange-400 hover:text-orange-600"
+        title={active ? "지금 계산 기준 무기예요" : "이 무기로 계산 기준 전환"}
+        className={`absolute right-1.5 top-1.5 z-20 cursor-pointer rounded px-1.5 py-0.5 text-[10px] font-semibold transition-colors ${
+          active ? "bg-orange-500 text-white" : "border border-gray-200 bg-[#0b111d]/90 text-gray-400 hover:border-orange-400 hover:text-orange-600"
         }`}
       >
         {active ? "● 기준" : "기준"}

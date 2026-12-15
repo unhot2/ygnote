@@ -44,6 +44,8 @@ const TALENT_OPTIONS = WEAPON_TALENTS.map((t) => ({ value: t.id, label: t.name }
 export function WeaponEditor({
   slot,
   weapon,
+  active,
+  onActivate,
   onChange,
   onClose,
   previewDps,
@@ -51,6 +53,8 @@ export function WeaponEditor({
 }: {
   slot: WeaponSlotId;
   weapon: WeaponBuild;
+  active?: boolean;
+  onActivate?: () => void;
   onChange: (weapon: WeaponBuild) => void;
   onClose: () => void;
   /** 이 칸에 그 무기를 끼우고 기준 무기로 삼았을 때의 지속 DPS */
@@ -297,9 +301,25 @@ export function WeaponEditor({
           <div className="flex gap-3 rounded-xl bg-gray-50 p-3 text-xs leading-relaxed text-gray-600">
             <WeaponImage weaponId={weapon.weaponId} cls={weapon.cls} kind={kind} className="h-14 w-28" />
             <div className="flex min-w-0 flex-1 flex-col">
-              <div className="flex flex-wrap items-baseline gap-1.5">
-                <b className={`text-sm ${WEAPON_KIND_BADGE[kind].text}`}>{item?.name ?? weapon.weaponId}</b>
-                <span className="text-[11px] font-medium text-gray-400">{weaponClass.label}</span>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-baseline gap-1.5">
+                  <b className={`text-sm ${WEAPON_KIND_BADGE[kind].text}`}>{item?.name ?? weapon.weaponId}</b>
+                  <span className="text-[11px] font-medium text-gray-400">{weaponClass.label}</span>
+                </div>
+                {onActivate && (
+                  <button
+                    type="button"
+                    onClick={onActivate}
+                    aria-pressed={active}
+                    className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                      active
+                        ? "border-orange-500 bg-orange-500 text-white"
+                        : "border-gray-300 text-gray-500 hover:border-orange-400 hover:text-orange-600"
+                    }`}
+                  >
+                    {active ? "● 기준 무기" : "기준 무기로 설정"}
+                  </button>
+                )}
               </div>
               {(item?.en || item?.base) && (
                 <span className="text-[11px] text-gray-400">

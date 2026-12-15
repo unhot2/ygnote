@@ -15,6 +15,7 @@ import {
   formatStat,
   gearPieceName,
   gearStatValue,
+  isAllCoreGear,
   namedAttrLabel,
   protoMultiplier,
   type GearPiece,
@@ -82,8 +83,12 @@ export function GearSlotCard({
   const style = piece ? (hasProto ? PROTO_STYLE : SOURCE_STYLE[piece.source]) : null;
 
   if (piece) {
-    const coreEffect = CORE_ATTRIBUTES[piece.core].effect;
-    tooltipLines.push(`코어: ${formatStat(coreEffect.stat, gearStatValue(piece, "core", coreEffect.value))}`);
+    if (isAllCoreGear(piece)) {
+      tooltipLines.push("코어: 무기 데미지 +15%, 방어도 +170,000, 스킬 티어 +1");
+    } else {
+      const coreEffect = CORE_ATTRIBUTES[piece.core].effect;
+      tooltipLines.push(`코어: ${formatStat(coreEffect.stat, gearStatValue(piece, "core", coreEffect.value))}`);
+    }
 
     if (named?.kind === "attr") {
       const mult = protoMultiplier(piece, "named");
@@ -180,9 +185,17 @@ export function GearSlotCard({
           {/* 하단: 왼쪽 코어·옵션·부착물 아이콘 / 오른쪽 탤런트 */}
           <span className="relative z-10 mt-auto flex items-end justify-between gap-2">
             <span className="flex items-center gap-1">
-              <span title={`${CORE_NAMES[piece.core]} 코어 · ${CORE_ATTRIBUTES[piece.core].label}${coreProto ? " (1.5배)" : ""}`}>
-                <CoreIcon kind={piece.core} variant="core" proto={coreProto} className="h-6 w-6" />
-              </span>
+              {isAllCoreGear(piece) ? (
+                <span className="flex items-center gap-0.5" title="고정 코어 3종: 무기 데미지 +15% · 방어도 +170,000 · 스킬 티어 +1">
+                  <CoreIcon kind="red" variant="core" className="h-5 w-5" />
+                  <CoreIcon kind="blue" variant="core" className="h-5 w-5" />
+                  <CoreIcon kind="yellow" variant="core" className="h-5 w-5" />
+                </span>
+              ) : (
+                <span title={`${CORE_NAMES[piece.core]} 코어 · ${CORE_ATTRIBUTES[piece.core].label}${coreProto ? " (1.5배)" : ""}`}>
+                  <CoreIcon kind={piece.core} variant="core" proto={coreProto} className="h-6 w-6" />
+                </span>
+              )}
               {attrIcons.map((icon, i) => (
                 <span key={i} title={icon.title}>
                   <CoreIcon kind={icon.kind} variant="attr" proto={icon.proto} empty={icon.empty} className="h-5 w-5" />

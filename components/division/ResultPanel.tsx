@@ -2,7 +2,7 @@
 
 import { BASE_CHD, CHC_CAP, CORE_ATTRIBUTES, GEAR_SLOTS, STAT_INFO, type StatKey } from "@/data/division-gear";
 import { WEAPON_CLASSES } from "@/data/division-weapons";
-import { activeWeaponOf, gearStatValue, type Build, type BuildResult } from "@/lib/division/build";
+import { activeWeaponOf, gearStatValue, isAllCoreGear, type Build, type BuildResult } from "@/lib/division/build";
 import { formatNumber, formatShort, Panel } from "./ui";
 
 const STAT_GROUPS: { id: (typeof STAT_INFO)[StatKey]["group"]; label: string }[] = [
@@ -256,7 +256,11 @@ function DefenseTab({ build, result, emptySlots }: { build: Build; result: Build
   const slotArmors = GEAR_SLOTS.map((slot) => {
     const piece = build.gear[slot.id];
     if (!piece) return { id: slot.id, label: slot.label, base: 0, core: 0, total: 0, equipped: false };
-    const core = piece.core === "blue" ? gearStatValue(piece, "core", blueCoreValue) : 0;
+    const core = isAllCoreGear(piece)
+      ? blueCoreValue
+      : piece.core === "blue"
+        ? gearStatValue(piece, "core", blueCoreValue)
+        : 0;
     const exp = Math.min(30, Math.max(0, Math.round(piece.expertise ?? 0)));
     const base = Math.round(slot.baseArmor * (1 + exp / 100));
     return { id: slot.id, label: slot.label, base, core, total: base + core, equipped: true };

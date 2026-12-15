@@ -284,6 +284,8 @@ export function DivisionPageClient() {
         <WeaponEditor
           slot={editingWeapon}
           weapon={build.weapons[editingWeapon]}
+          active={build.activeWeapon === editingWeapon}
+          onActivate={() => change((b) => ({ ...b, activeWeapon: editingWeapon }))}
           onChange={(weapon) => change((b) => ({ ...b, weapons: equipWeapon(b.weapons, editingWeapon, weapon) }))}
           onClose={() => setEditingWeapon(null)}
           previewDps={previewWeaponDps(editingWeapon)}

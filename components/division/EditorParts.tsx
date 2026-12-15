@@ -105,6 +105,8 @@ export function KindTabs<T extends string | null>({
 export interface StepOption {
   value: string | null;
   label: string;
+  /** 마우스 오버 시 보여줄 효과 설명 */
+  desc?: string;
   /** 공격·방어·스킬 아이콘 (코어·속성 단계) */
   core?: { kind: CoreId; variant: "core" | "attr" };
 }
@@ -274,16 +276,25 @@ export function StepList({ steps, initialChosen, resetKey }: { steps: Step[]; in
                     <button
                       key={option.value ?? "none"}
                       type="button"
+                      title={option.desc}
                       onClick={() => {
                         step.select(option.value);
                         update((next) => next.add(step.key));
                       }}
-                      className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-left text-xs transition-colors ${
+                      className={`group relative flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-left text-xs transition-colors ${
                         isActive ? "border-orange-500 bg-orange-500 text-white" : "border-gray-200 text-gray-700 hover:bg-gray-50"
                       }`}
                     >
                       {option.core && <CoreIcon kind={option.core.kind} variant={option.core.variant} className="h-4 w-4" />}
                       {option.label}
+                      {option.desc && (
+                        <span
+                          role="tooltip"
+                          className="pointer-events-none absolute bottom-full left-0 z-30 mb-1.5 hidden w-60 rounded-lg border border-orange-500/50 bg-[#0b111d] px-2.5 py-2 text-[11px] font-normal leading-relaxed text-white shadow-lg group-hover:block group-focus-visible:block"
+                        >
+                          {option.desc}
+                        </span>
+                      )}
                     </button>
                   );
                 })}

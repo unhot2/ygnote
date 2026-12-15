@@ -35,7 +35,6 @@ const KIND_TABS = [
 const CLASS_ORDER = Object.keys(WEAPON_CLASSES) as WeaponClassId[];
 
 const ATTR_OPTIONS = WEAPON_ATTRIBUTES.map((a) => ({ value: a.id, label: formatStat(a.effect.stat, a.effect.value) }));
-const TALENT_OPTIONS = WEAPON_TALENTS.map((t) => ({ value: t.id, label: t.name }));
 
 /**
  * 무기 칸을 고치는 시트. 장비 편집 시트와 같은 구조로
@@ -213,11 +212,16 @@ export function WeaponEditor({
       locked: { label: item.fixedTalent.name, desc: item.fixedTalent.desc },
     });
   } else {
+    const classTalents = WEAPON_TALENTS.filter((t) => !t.classes || t.classes.includes(weapon.cls)).map((t) => ({
+      value: t.id,
+      label: t.name,
+      desc: t.desc,
+    }));
     steps.push({
       key: "talent",
       title: "특수효과",
       value: weapon.talent,
-      options: [NONE, ...TALENT_OPTIONS],
+      options: [NONE, ...classTalents],
       select: (talent) => update({ talent }),
       note: weapon.talent ? WEAPON_TALENTS.find((t) => t.id === weapon.talent)?.desc : undefined,
     });

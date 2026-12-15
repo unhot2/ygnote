@@ -267,7 +267,7 @@ export function GearEditor({
         value: piece.talent,
         options: [
           NONE,
-          ...GEAR_TALENTS.filter((t) => t.slot === slotId).map((t) => ({ value: t.id, label: t.name })),
+          ...GEAR_TALENTS.filter((t) => t.slot === slotId).map((t) => ({ value: t.id, label: t.name, desc: t.desc })),
         ],
         select: (talent) => update({ talent }),
         note: piece.talent ? GEAR_TALENTS.find((t) => t.id === piece.talent)?.desc : undefined,

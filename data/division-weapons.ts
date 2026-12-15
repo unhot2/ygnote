@@ -542,12 +542,14 @@ export interface WeaponModOption {
   label: string;
   labelFor?: (cls: WeaponClassId) => string;
   effects: StatEffect[];
+  effectsFor?: (cls: WeaponClassId) => StatEffect[];
   /** 기본 탄창에 더해지는 고정 탄약 수 (대용량 탄창 등) */
   magBonus?: (cls: WeaponClassId) => number;
   note?: string;
 }
 
 const extMagAmount = (cls: WeaponClassId) => (cls === "lmg" ? 35 : cls === "shotgun" ? 2 : cls === "mmr" || cls === "pistol" ? 5 : 20);
+const stabAmount = (cls: WeaponClassId) => (cls === "rifle" ? 30 : 10);
 
 /** 부위별 무기 부착물 (주요 전투 보너스 기준) */
 export const WEAPON_MODS_BY_SLOT: Record<WeaponModSlotId, WeaponModOption[]> = {
@@ -557,7 +559,7 @@ export const WEAPON_MODS_BY_SLOT: Record<WeaponModSlotId, WeaponModOption[]> = {
     { id: "optic-hsd", label: "헤드샷 데미지 +10%", effects: [{ stat: "hsd", value: 10 }] },
     { id: "optic-hsd-30", label: "헤드샷 데미지 +30% (8배율)", effects: [{ stat: "hsd", value: 30 }] },
     { id: "optic-acc", label: "명중률 +10%", effects: [{ stat: "accuracy", value: 10 }] },
-    { id: "optic-stab", label: "안정성 +10%", effects: [{ stat: "stability", value: 10 }] },
+    { id: "optic-stab", label: "안정성 +10%", labelFor: (cls) => `안정성 +${stabAmount(cls)}%`, effects: [{ stat: "stability", value: 10 }], effectsFor: (cls) => [{ stat: "stability", value: stabAmount(cls) }] },
   ],
   mag: [
     {
@@ -576,7 +578,7 @@ export const WEAPON_MODS_BY_SLOT: Record<WeaponModSlotId, WeaponModOption[]> = {
     { id: "ub-chc", label: "치명타 확률 +5%", effects: [{ stat: "chc", value: 5 }] },
     { id: "ub-chd", label: "치명타 데미지 +5%", effects: [{ stat: "chd", value: 5 }] },
     { id: "ub-reload", label: "재장전 속도 +10%", effects: [{ stat: "reload", value: 10 }] },
-    { id: "ub-stab", label: "안정성 +10%", effects: [{ stat: "stability", value: 10 }] },
+    { id: "ub-stab", label: "안정성 +10%", labelFor: (cls) => `안정성 +${stabAmount(cls)}%`, effects: [{ stat: "stability", value: 10 }], effectsFor: (cls) => [{ stat: "stability", value: stabAmount(cls) }] },
     { id: "ub-acc", label: "명중률 +10%", effects: [{ stat: "accuracy", value: 10 }] },
     { id: "ub-pulse", label: "링크된 레이저 포인터 (자동 펄스)", effects: [], note: "조준 시 적에게 자동 펄스 부여 (전문기술자)" },
   ],
@@ -584,7 +586,7 @@ export const WEAPON_MODS_BY_SLOT: Record<WeaponModSlotId, WeaponModOption[]> = {
     { id: "muzzle-chc", label: "치명타 확률 +5%", effects: [{ stat: "chc", value: 5 }] },
     { id: "muzzle-chd", label: "치명타 데미지 +5%", effects: [{ stat: "chd", value: 5 }] },
     { id: "muzzle-hsd", label: "헤드샷 데미지 +10%", effects: [{ stat: "hsd", value: 10 }] },
-    { id: "muzzle-stab", label: "안정성 +10%", effects: [{ stat: "stability", value: 10 }] },
+    { id: "muzzle-stab", label: "안정성 +10%", labelFor: (cls) => `안정성 +${stabAmount(cls)}%`, effects: [{ stat: "stability", value: 10 }], effectsFor: (cls) => [{ stat: "stability", value: stabAmount(cls) }] },
     { id: "muzzle-acc", label: "명중률 +10%", effects: [{ stat: "accuracy", value: 10 }] },
   ],
 };
@@ -608,6 +610,8 @@ export interface WeaponTalent {
   name: string;
   desc: string;
   bonus: Bonus;
+  /** 장착 가능한 무기군 (미지정 시 모든 무기군) */
+  classes?: WeaponClassId[];
 }
 
 /**
@@ -617,8 +621,8 @@ export interface WeaponTalent {
 export const WEAPON_TALENTS: WeaponTalent[] = [
   { id: "killer", name: "킬러", desc: "치명타로 처치 시 10초 동안 치명타 대미지 +70%", bonus: stat("chd", 70) },
   { id: "optimist", name: "낙천주의자", desc: "탄창 탄약이 10% 소모될 때마다 무기 대미지 +3.5% (평균 +17.5% 가정)", bonus: stat("wd", 17.5) },
-  { id: "strained", name: "중압감", desc: "사격 시 0.5초마다 치명타 대미지 +10%, 최대 5중첩", bonus: stat("chd", 50) },
-  { id: "close-personal", name: "근접전의 대가", desc: "7m 내 대상 처치 시 10초 동안 무기 대미지 +30%", bonus: stat("wd", 30) },
+  { id: "strained", name: "중압감", desc: "사격 시 0.5초마다 치명타 대미지 +10%, 최대 5중첩", bonus: stat("chd", 50), classes: ["ar", "smg", "lmg", "rifle"] },
+  { id: "close-personal", name: "근접전의 대가", desc: "7m 내 대상 처치 시 10초 동안 무기 대미지 +30%", bonus: stat("wd", 30), classes: ["ar", "smg", "lmg", "rifle", "shotgun", "pistol"] },
   { id: "vindictive", name: "앙심", desc: "상태이상 적 처치 시 20초 동안 아군 치명타 확률·치명타 대미지 +16%", bonus: stats(["chc", 16], ["chd", 16]) },
   { id: "ranger", name: "레인저", desc: "대상과의 거리 4m마다 무기 대미지 2% 증폭 (25m 가정)", bonus: amp("레인저", 12) },
   { id: "in-sync", name: "동기화", desc: "적중 시 스킬 대미지 +15%, 스킬 사용 시 무기 대미지 +15% (둘 다면 두 배)", bonus: stat("wd", 15) },
@@ -634,23 +638,23 @@ export const WEAPON_TALENTS: WeaponTalent[] = [
   { id: "breadbasket", name: "브레드바스켓", desc: "바디샷 적중 시 다음 헤드샷의 헤드샷 대미지 +55%, 최대 3중첩 (DPS 미반영)", bonus: none },
   { id: "fast-hands", name: "빠른 손", desc: "치명타 적중 시 재장전 속도 +3%, 최대 40중첩 (평균 +60% 가정)", bonus: stat("reload", 60) },
   { id: "spike", name: "가시", desc: "헤드샷 적중 시 15초 동안 스킬 대미지 +20%", bonus: stat("skillDmg", 20) },
-  { id: "rifleman", name: "소총수", desc: "헤드샷마다 무기 대미지 증가, 최대 중첩 가정", bonus: stat("wd", 50) },
+  { id: "rifleman", name: "소총수", desc: "헤드샷마다 무기 대미지 증가, 최대 중첩 가정", bonus: stat("wd", 50), classes: ["rifle"] },
   { id: "preservation", name: "보존", desc: "처치 시 5초에 걸쳐 방어도 10% 회복", bonus: none },
   { id: "future-perfect", name: "완벽한 미래", desc: "무기로 처치 시 15초 동안 스킬 등급 +1, 최대 3중첩", bonus: none },
-  { id: "measured", name: "신중함", desc: "탄창 전반부 발사 속도 +20%·무기 대미지 -30%, 후반부 발사 속도 -20%·총 무기 대미지 +30%", bonus: stat("twd", 30) },
-  { id: "steady-handed", name: "안정성", desc: "적중 시 명중률·안정성 +1%, 100중첩 시 탄창 자동 재충전", bonus: stats(["accuracy", 50], ["stability", 50]) },
-  { id: "overwhelm", name: "압도적 화력", desc: "엄폐하지 않은 적 제압 시 12초 동안 무기 대미지 +10%, 최대 4중첩", bonus: stat("wd", 40) },
-  { id: "frenzy", name: "광란", desc: "빈 탄창 재장전 시 탄창 10발당 5초 동안 발사 속도·무기 대미지 +3%", bonus: stats(["rof", 15], ["wd", 15]) },
-  { id: "unhinged", name: "불안정", desc: "무기 대미지 +18%, 무기 안정성·명중률 -25%", bonus: stats(["wd", 18], ["stability", -25], ["accuracy", -25]) },
-  { id: "boomerang", name: "부메랑", desc: "치명타 적중 시 50% 확률로 탄환 반환, 다음 발 대미지 +40%", bonus: amp("부메랑", 15) },
-  { id: "lucky-shot", name: "행운의 한 발", desc: "탄창 용량 +20%, 엄폐 상태에서 빗나간 탄환 반환", bonus: stat("magSize", 20) },
-  { id: "determined", name: "단호함", desc: "헤드샷 처치 후 다음 사격이 반드시 헤드샷으로 적중", bonus: none },
-  { id: "first-blood", name: "첫 번째 피", desc: "비전투 상태에서 재장전 시 첫 발은 적중 부위와 무관하게 헤드샷 대미지 적용", bonus: none },
-  { id: "pummel", name: "연타", desc: "연속 3회 처치 시 탄창 즉시 재충전 및 10초 동안 무기 대미지 +40%", bonus: stat("wd", 40) },
+  { id: "measured", name: "신중함", desc: "탄창 전반부 발사 속도 +20%·무기 대미지 -30%, 후반부 발사 속도 -20%·총 무기 대미지 +30%", bonus: stat("twd", 30), classes: ["ar", "smg", "lmg"] },
+  { id: "steady-handed", name: "안정성", desc: "적중 시 명중률·안정성 +1%, 100중첩 시 탄창 자동 재충전", bonus: stats(["accuracy", 50], ["stability", 50]), classes: ["ar", "smg", "lmg", "rifle"] },
+  { id: "overwhelm", name: "압도적 화력", desc: "엄폐하지 않은 적 제압 시 12초 동안 무기 대미지 +10%, 최대 4중첩", bonus: stat("wd", 40), classes: ["lmg"] },
+  { id: "frenzy", name: "광란", desc: "빈 탄창 재장전 시 탄창 10발당 5초 동안 발사 속도·무기 대미지 +3%", bonus: stats(["rof", 15], ["wd", 15]), classes: ["lmg"] },
+  { id: "unhinged", name: "불안정", desc: "무기 대미지 +18%, 무기 안정성·명중률 -25%", bonus: stats(["wd", 18], ["stability", -25], ["accuracy", -25]), classes: ["lmg"] },
+  { id: "boomerang", name: "부메랑", desc: "치명타 적중 시 50% 확률로 탄환 반환, 다음 발 대미지 +40%", bonus: amp("부메랑", 15), classes: ["rifle"] },
+  { id: "lucky-shot", name: "행운의 한 발", desc: "탄창 용량 +20%, 엄폐 상태에서 빗나간 탄환 반환", bonus: stat("magSize", 20), classes: ["rifle", "mmr", "pistol"] },
+  { id: "determined", name: "단호함", desc: "헤드샷 처치 후 다음 사격이 반드시 헤드샷으로 적중", bonus: none, classes: ["rifle", "mmr", "pistol"] },
+  { id: "first-blood", name: "첫 번째 피", desc: "비전투 상태에서 재장전 시 첫 발은 적중 부위와 무관하게 헤드샷 대미지 적용", bonus: none, classes: ["mmr"] },
+  { id: "pummel", name: "연타", desc: "연속 3회 처치 시 탄창 즉시 재충전 및 10초 동안 무기 대미지 +40%", bonus: stat("wd", 40), classes: ["shotgun"] },
   { id: "perpetuation", name: "영속성", desc: "헤드샷 적중 시 다음 상태이상 효과 피해·지속시간 +50%", bonus: none },
   { id: "reformation", name: "개조", desc: "헤드샷 적중 시 15초 동안 스킬 치유량 +30%", bonus: stat("repair", 30) },
   { id: "behind-you", name: "기습", desc: "사용자를 바라보지 않는 대상에게 무기 대미지 +20%", bonus: stat("wd", 20) },
-  { id: "outsider", name: "외부인", desc: "처치 시 10초 동안 적정 사거리 +100%·명중률 +100%", bonus: stat("accuracy", 100) },
-  { id: "overflowing", name: "넘치는 탄창", desc: "빈 탄창에서 재장전 3회마다 기본 탄창 용량 +100%", bonus: none },
+  { id: "outsider", name: "외부인", desc: "처치 시 10초 동안 적정 사거리 +100%·명중률 +100%", bonus: stat("accuracy", 100), classes: ["smg"] },
+  { id: "overflowing", name: "넘치는 탄창", desc: "빈 탄창에서 재장전 3회마다 기본 탄창 용량 +100%", bonus: none, classes: ["ar", "smg"] },
   { id: "sledgehammer", name: "슬레지해머", desc: "수류탄으로 피해 입힌 대상에게 10초 동안 방어도 피해 +40%", bonus: stat("dta", 40) },
 ];

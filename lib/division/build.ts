@@ -573,7 +573,8 @@ export function computeBuild(build: Build, extra: StatEffect[] = []): BuildResul
       const mod = findWeaponMod(slotId, weapon.attachments?.[slotId]);
       if (!mod) continue;
       const slotLabel = WEAPON_MOD_SLOTS.find((s) => s.id === slotId)?.label ?? slotId;
-      mod.effects.forEach((e) => add(e.stat, e.value, `${slotLabel} 부착물`));
+      const modEffects = mod.effectsFor ? mod.effectsFor(weapon.cls) : mod.effects;
+      modEffects.forEach((e) => add(e.stat, e.value, `${slotLabel} 부착물`));
       if (mod.magBonus) extraMag += mod.magBonus(weapon.cls);
       if (mod.note) active.push({ title: `${slotLabel} 부착물: ${mod.label}`, detail: mod.note });
     }
@@ -584,6 +585,26 @@ export function computeBuild(build: Build, extra: StatEffect[] = []): BuildResul
     const talentSource = fixedTalent && weaponItem ? `${weaponItem.name}: ${weaponTalent.name}` : `무기 특수효과: ${weaponTalent.name}`;
     if (conditional) applyBonus(weaponTalent.bonus, talentSource);
     active.push({ title: `무기 특수효과: ${weaponTalent.name}`, detail: weaponTalent.desc, conditional: true });
+  }
+  // 특급 마스크 '땜장이': 주 무기·보조 무기가 모두 같은 무기군의 일반 무기일 때 보조 무기 특수효과를 주 무기에도 적용
+  if (build.gear.mask?.source === "exotic" && build.gear.mask.id === "tinkerer" && build.activeWeapon === "primary") {
+    const secWeapon = build.weapons.secondary;
+    const secItem = findWeapon(secWeapon.weaponId);
+    const secTalent = WEAPON_TALENTS.find((t) => t.id === secWeapon.talent);
+    if (
+      weaponKind === "normal" &&
+      secItem?.kind === "normal" &&
+      weaponItem?.cls === secItem.cls &&
+      secTalent &&
+      secTalent.id !== weapon.talent
+    ) {
+      if (conditional) applyBonus(secTalent.bonus, `땜장이 (${secTalent.name})`);
+      active.push({
+        title: `특급 땜장이 추가 특수효과: ${secTalent.name}`,
+        detail: secTalent.desc,
+        conditional: true,
+      });
+    }
   }
 
   // 6. 전문화 + SHD 레벨 보너스 및 스킬 등급 연동 무기 효과

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BRAND_IMAGES, EXTRA_BRAND_BANNERS, GEAR_SET_EMBLEMS, GEAR_SET_IMAGES, wikiImage } from "@/data/division-gear";
+import { BRAND_IMAGES, BRANDS, EXTRA_BRAND_BANNERS, GEAR_SET_EMBLEMS, GEAR_SET_IMAGES, wikiImage } from "@/data/division-gear";
 import { findNamed, namedBrand, type GearPiece } from "@/lib/division/build";
 
 /**
@@ -40,10 +40,12 @@ export function GearLogo({
   const [failed, setFailed] = useState(false);
   const named = source === "named" ? findNamed(id) : undefined;
   const brandId = named ? namedBrand(named)?.id : id;
+  const brandObj = brandId ? BRANDS.find((b) => b.id === brandId) : undefined;
+  const brandName = named?.brand ?? brandObj?.name;
   const path =
     source === "set" ? GEAR_SET_IMAGES[id]?.banner : brandId ? BRAND_IMAGES[brandId]?.logo : undefined;
-  // 배너에서 원형 엠블럼만 잘라 쓰는 이미지: 기어세트, 그리고 BRANDS에 없는 브랜드의 네임드
-  const banner = source === "set" ? path : named && !brandId ? EXTRA_BRAND_BANNERS[named.brand] : undefined;
+  // 배너에서 원형 엠블럼만 잘라 쓰는 이미지: 기어세트, 그리고 전용 로고가 없는 브랜드/네임드
+  const banner = source === "set" ? path : !path && brandName ? EXTRA_BRAND_BANNERS[brandName] : undefined;
   // 위키 배너가 없는 기어세트는 직접 그린 엠블럼(초록 문양, 배경 없음)을 로고처럼 보여준다
   const emblem = source === "set" ? GEAR_SET_EMBLEMS[id] : undefined;
   const logoSrc = emblem ?? (path ? wikiImage(path, 120) : undefined);

@@ -5,6 +5,7 @@ import {
   GEAR_SETS,
   GEAR_TALENTS,
   MINOR_ATTRIBUTES,
+  STAT_INFO,
   type CoreId,
   type GEAR_SLOTS,
 } from "@/data/division-gear";
@@ -13,6 +14,7 @@ import {
   findNamed,
   formatStat,
   gearPieceName,
+  gearStatValue,
   namedAttrLabel,
   protoMultiplier,
   type GearPiece,
@@ -28,11 +30,10 @@ export function minorLabel(id: string): string {
 }
 
 /**
- * 장비 종류별 타일 색. 인게임 등급색처럼 일반(브랜드)은 노랑, 네임드는 주황, 기어세트는 초록이다.
- * tint는 왼쪽에서 오른쪽으로 옅어지는 배경, stripe는 왼쪽 띠.
+ * 장비 종류별 타일 색. 인게임 등급색처럼 일반(브랜드)은 노랑, 네임드는 주황, 기어세트는 초록, 특급은 빨강이다.
  */
 export const SOURCE_STYLE: Record<GearPiece["source"], { label: string; tint: string; stripe: string }> = {
-  brand: { label: "브랜드", tint: "from-yellow-500/30", stripe: "bg-yellow-400" },
+  brand: { label: "브랜드", tint: "from-yellow-500/25", stripe: "bg-yellow-400" },
   named: { label: "네임드", tint: "from-orange-500/35", stripe: "bg-orange-500" },
   set: { label: "기어세트", tint: "from-emerald-500/30", stripe: "bg-emerald-500" },
   exotic: { label: "특급", tint: "from-red-500/35", stripe: "bg-red-500" },
@@ -41,14 +42,17 @@ export const SOURCE_STYLE: Record<GearPiece["source"], { label: string; tint: st
 /** 프로토타입 속성이 붙은 장비의 타일 색 */
 const PROTO_STYLE = { label: "프로토타입", tint: "from-purple-500/40", stripe: "bg-purple-500" };
 
-/** 공격·방어·스킬 속성 글자색 */
-const CORE_TEXT: Record<CoreId, string> = { red: "text-red-400", blue: "text-sky-400", yellow: "text-yellow-400" };
-/** 프로토타입(1.5배) 속성 글자색 */
-const PROTO_TEXT = "font-semibold text-purple-400";
+function inferStatKind(stat: string | undefined): CoreId {
+  if (!stat) return "red";
+  const group = STAT_INFO[stat as keyof typeof STAT_INFO]?.group;
+  if (group === "defense") return "blue";
+  if (group === "skill") return "yellow";
+  return "red";
+}
 
 /**
- * 장비 칸 네모 타일. 누르면 편집 시트를 연다.
- * 왼쪽에 브랜드 로고를 크게, 오른쪽에 핵심 속성·속성·보호장구 개조를 글자로 보여준다.
+ * 인게임 보호장구 카드 스타일의 장비 칸 타일.
+ * 수치 텍스트는 빼고 왼쪽 엠블럼 + 약간 오른쪽에 겹친 장비 이미지 + 하단 왼쪽 코어·옵션·개조 아이콘 + 하단 오른쪽 탤런트로 구성한다.
  */
 export function GearSlotCard({
   slot,
@@ -71,92 +75,159 @@ export function GearSlotCard({
     }
     return GEAR_TALENTS.find((t) => t.id === piece.talent)?.name ?? null;
   })();
-  // 오른쪽에 글자로 늘어놓는 줄: 네임드 고유 속성, 부가 속성, 보호장구 개조 (코어는 이름 앞 아이콘으로 보여준다)
-  const lines: { text: string; className: string }[] = [];
-  // 프로토타입 속성이 하나라도 있으면 타일 배경을 보라색으로 바꾼다
+
+  const tooltipLines: string[] = [];
+  const attrIcons: { kind: CoreId; proto: boolean; empty: boolean; title: string }[] = [];
   const hasProto = (piece?.proto?.length ?? 0) > 0;
   const style = piece ? (hasProto ? PROTO_STYLE : SOURCE_STYLE[piece.source]) : null;
+
   if (piece) {
+    const coreEffect = CORE_ATTRIBUTES[piece.core].effect;
+    tooltipLines.push(`코어: ${formatStat(coreEffect.stat, gearStatValue(piece, "core", coreEffect.value))}`);
+
     if (named?.kind === "attr") {
       const mult = protoMultiplier(piece, "named");
-      lines.push({ text: namedAttrLabel(named, mult), className: mult > 1 ? PROTO_TEXT : "font-medium text-amber-700" });
-    }
-    const attrLine = (id: string | null, key: string, prefix = "") => {
-      const attr = MINOR_ATTRIBUTES.find((m) => m.id === id);
-      if (!attr) return;
-      const mult = protoMultiplier(piece, key);
-      lines.push({
-        text: `${prefix}${formatStat(attr.effect.stat, attr.effect.value * mult)}`,
-        className: mult > 1 ? PROTO_TEXT : CORE_TEXT[attr.kind],
+      const text = namedAttrLabel(named, mult);
+      tooltipLines.push(text);
+      attrIcons.push({
+        kind: inferStatKind(named.bonus.stats?.[0]?.stat),
+        proto: mult > 1,
+        empty: false,
+        title: text,
       });
-    };
+    }
     piece.minors.forEach((id, i) => {
-      // 특급 장비의 계산하지 않는 고정 속성은 이름만 보여준다
       const text = exotic?.attrs[i]?.startsWith("text:") ? exotic.attrs[i].slice(5) : null;
-      if (text) lines.push({ text, className: "text-gray-500" });
-      else attrLine(id, `minor-${i}`);
+      if (text) {
+        tooltipLines.push(text);
+        attrIcons.push({ kind: "blue", proto: false, empty: false, title: text });
+        return;
+      }
+      const attr = MINOR_ATTRIBUTES.find((m) => m.id === id);
+      if (!attr) {
+        attrIcons.push({ kind: "red", proto: false, empty: true, title: "빈 속성" });
+        return;
+      }
+      const mult = protoMultiplier(piece, `minor-${i}`);
+      const label = formatStat(attr.effect.stat, gearStatValue(piece, `minor-${i}`, attr.effect.value));
+      tooltipLines.push(label);
+      attrIcons.push({ kind: attr.kind, proto: mult > 1, empty: false, title: label });
     });
-    if (slot.hasMod) attrLine(piece.mod, "mod", "개조 · ");
   }
+
+  const modAttr = piece && slot.hasMod ? MINOR_ATTRIBUTES.find((m) => m.id === piece.mod) : undefined;
+  const modProto = piece ? protoMultiplier(piece, "mod") > 1 : false;
+  if (piece && modAttr) {
+    const label = formatStat(modAttr.effect.stat, gearStatValue(piece, "mod", modAttr.effect.value));
+    tooltipLines.push(`개조: ${label}`);
+  }
+  const showModIcon = piece && slot.hasMod && (!exotic || exotic.mod);
+  const coreProto = piece ? protoMultiplier(piece, "core") > 1 : false;
+  const expertise = piece ? Math.min(30, Math.max(0, Math.round(piece.expertise ?? 0))) : 0;
+  const pieceTitle = piece
+    ? [gearPieceName(piece), named?.brand, ...tooltipLines, expertise > 0 && `심화: ${expertise}등급 (+${expertise}%)`, talentName && `★ ${talentName}`].filter(Boolean).join("\n")
+    : `${slot.label} 선택`;
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`relative flex min-h-28 overflow-hidden rounded-lg border ${piece ? "border-gray-200" : "border-dashed border-gray-300"} bg-[#1a2438] text-left transition-colors hover:border-orange-400 ${
-        style ? `bg-linear-to-r ${style.tint} to-transparent` : "hover:bg-orange-50/40"
+      title={pieceTitle}
+      className={`relative flex h-28 overflow-hidden rounded-lg border sm:h-32 ${piece ? "border-gray-200" : "border-dashed border-gray-300"} bg-[#0b111d] text-left transition-colors hover:border-orange-400 ${
+        style ? `bg-linear-to-r ${style.tint} via-[#111a2b]/85 to-[#0b111d]` : "hover:bg-orange-50/40"
       }`}
     >
-      <span className={`w-1.5 shrink-0 ${style ? style.stripe : "bg-gray-100"}`} aria-hidden />
+      <span className={`w-2 shrink-0 ${style ? style.stripe : "bg-gray-100"}`} aria-hidden />
       {piece ? (
-        <span className="flex min-w-0 flex-1 gap-2 p-2">
-          {/* 왼쪽: 큰 브랜드 로고 (기어세트는 엠블럼) */}
-          <span className="flex shrink-0 flex-col items-center gap-1">
-            <span className="text-[10px] font-medium text-gray-400">{slot.label}</span>
+        <span className="relative flex min-w-0 flex-1 flex-col justify-between p-2.5">
+          {/* 왼쪽 엠블럼 (이미지 왼쪽에 겹쳐지게 배치) */}
+          {!exotic && (
+            <GearLogo
+              source={piece.source}
+              id={piece.id}
+              name={gearPieceName(piece)}
+              bare
+              watermark
+              className="pointer-events-none absolute left-4 top-1/2 h-24 w-24 -translate-y-1/2 sm:left-6 sm:h-28 sm:w-28"
+            />
+          )}
+
+          {/* 앞면 장비 이미지 (엠블럼보다 약간 오른쪽으로 겹쳐지게 배치) */}
+          <span className="pointer-events-none absolute inset-y-0 left-[38%] flex -translate-x-1/4 items-center justify-center sm:left-[40%]">
             {exotic ? (
-              // 특급 장비는 브랜드 로고 대신 장비 이미지(없으면 빨간 부위 실루엣)를 보여준다
-              <ExoticGearImage id={piece.id} slot={slot.id} className="h-16 w-16 sm:h-20 sm:w-20" />
+              <ExoticGearImage id={piece.id} slot={slot.id} className="h-20 w-20 sm:h-24 sm:w-24" />
             ) : (
-              <GearLogo source={piece.source} id={piece.id} name={gearPieceName(piece)} bare className="h-16 w-16 sm:h-20 sm:w-20" />
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={`/division/slots/${slot.id}.webp`}
+                alt=""
+                className="h-20 w-20 object-contain drop-shadow-[0_3px_10px_rgba(0,0,0,0.95)] sm:h-24 sm:w-24"
+              />
             )}
           </span>
-          {/* 오른쪽: 이름과 속성 글자 */}
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="flex items-start gap-1">
-              <span title={`${CORE_NAMES[piece.core]} 코어 · ${CORE_ATTRIBUTES[piece.core].label}`}>
-                <CoreIcon kind={piece.core} className="h-4 w-4" />
-              </span>
-              <span
-                className={`line-clamp-2 text-xs font-semibold leading-tight ${exotic ? "text-red-400" : named ? "text-amber-700" : "text-gray-900"}`}
-              >
-                {gearPieceName(piece)}
-              </span>
+
+          {/* 상단: 부위·이름만 한 줄로 가볍게 표시 */}
+          <span className="relative z-10 flex items-center justify-between gap-2">
+            <span
+              className={`truncate text-[11px] font-semibold drop-shadow ${
+                exotic ? "text-red-400" : named ? "text-amber-700" : "text-gray-800"
+              }`}
+            >
+              {gearPieceName(piece)}
             </span>
-            {named && <span className="truncate text-[10px] text-gray-400">{named.brand}</span>}
-            <span className="mt-0.5 flex flex-col text-[11px] leading-snug">
-              {lines.map((line, i) => (
-                <span key={i} className={`truncate ${line.className}`} title={line.text}>
-                  {line.text}
+          </span>
+
+          {/* 하단: 왼쪽 코어·옵션·부착물 아이콘 / 오른쪽 탤런트 */}
+          <span className="relative z-10 mt-auto flex items-end justify-between gap-2">
+            <span className="flex items-center gap-1">
+              <span title={`${CORE_NAMES[piece.core]} 코어 · ${CORE_ATTRIBUTES[piece.core].label}${coreProto ? " (1.5배)" : ""}`}>
+                <CoreIcon kind={piece.core} variant="core" proto={coreProto} className="h-6 w-6" />
+              </span>
+              {attrIcons.map((icon, i) => (
+                <span key={i} title={icon.title}>
+                  <CoreIcon kind={icon.kind} variant="attr" proto={icon.proto} empty={icon.empty} className="h-5 w-5" />
                 </span>
               ))}
+              {showModIcon && (
+                <span
+                  title={
+                    modAttr
+                      ? `개조: ${formatStat(modAttr.effect.stat, modAttr.effect.value * (modProto ? 1.5 : 1))}`
+                      : "빈 개조 슬롯"
+                  }
+                >
+                  <CoreIcon
+                    kind={modAttr?.kind ?? "red"}
+                    variant="mod"
+                    proto={modProto}
+                    empty={!modAttr}
+                    className="h-5 w-5"
+                  />
+                </span>
+              )}
+              {expertise > 0 && (
+                <span
+                  title={`심화 ${expertise}등급 (기본 방어도 +${expertise}%)`}
+                  className="rounded border border-gray-400/40 bg-[#0b111d]/80 px-1 text-[9px] font-semibold tabular-nums text-gray-300"
+                >
+                  {expertise}
+                </span>
+              )}
             </span>
+
             {talentName && (
-              <span className="truncate text-[11px] font-medium text-orange-600" title={talentName}>
+              <span className="max-w-[46%] truncate rounded border border-white/15 bg-[#0b111d]/80 px-1.5 py-0.5 text-[10px] font-medium text-orange-600">
                 ★ {talentName}
               </span>
             )}
           </span>
         </span>
       ) : (
-        <span className="relative flex min-w-0 flex-1 flex-col p-2">
-          <GearSlotIcon
-            slot={slot.id}
-            className="pointer-events-none absolute right-2 top-1/2 h-16 w-16 -translate-y-1/2 text-gray-300"
-          />
-          <span className="text-[11px] font-medium text-gray-400">{slot.label}</span>
-          <span className="flex flex-1 flex-col justify-center text-xs text-gray-400">
-            + 장비 선택
-            <span className="text-[10px] text-orange-600">DPS순 추천 보기</span>
+        <span className="flex flex-1 items-center gap-3 p-3 text-gray-400">
+          <GearSlotIcon slot={slot.id} className="h-10 w-10 shrink-0 text-gray-300" />
+          <span className="flex flex-col">
+            <span className="text-xs font-semibold text-gray-500">{slot.label}</span>
+            <span className="text-[11px]">눌러서 장비 고르기</span>
           </span>
         </span>
       )}

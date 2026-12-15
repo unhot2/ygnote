@@ -6,43 +6,97 @@ const COLORS: Record<CoreId, string> = {
   yellow: "#eab308",
 };
 
+const PROTO_COLOR = "#a855f7";
+const EMPTY_COLOR = "#475569";
+
 /** 아이콘 안쪽을 비워 보이게 칠하는 어두운 색 (장비 패널 바탕과 비슷한 남색) */
 const HOLLOW = "#111a2b";
 
 export const CORE_NAMES: Record<CoreId, string> = { red: "공격", blue: "방어", yellow: "스킬" };
 
 /**
- * 인게임 공격·방어·스킬 아이콘. 공격은 톱니 고리, 방어는 방패, 스킬은 배터리 모양이다.
- * variant="core"는 핵심 속성(인게임처럼 굵은 색 테두리에 안쪽이 빈 모양),
- * "attr"는 일반 속성(가는 테두리 + 가운데 점)이다.
+ * 인게임 공격·방어·스킬 아이콘.
+ * - variant="core": 핵심 속성 (굵은 4분할 고리 / 방패 / 배터리)
+ * - variant="attr": 일반 속성 (가는 점선 테두리 + 가운데 점)
+ * - variant="mod": 보호장구 개조/부착물 (톱니 + 십자 표시)
  */
 export function CoreIcon({
   kind,
   variant = "core",
-  className = "h-4 w-4",
+  proto = false,
+  empty = false,
+  className = "h-5 w-5",
 }: {
   kind: CoreId;
-  variant?: "core" | "attr";
+  variant?: "core" | "attr" | "mod";
+  proto?: boolean;
+  empty?: boolean;
   className?: string;
 }) {
-  const color = COLORS[kind];
+  const color = empty ? EMPTY_COLOR : proto ? PROTO_COLOR : COLORS[kind];
   const isCore = variant === "core";
+
+  if (!empty) {
+    const dir = isCore ? "cores" : variant === "attr" ? "attrs" : "mods";
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={`/division/${dir}/${kind}.webp`}
+        alt=""
+        aria-hidden
+        className={`shrink-0 object-contain ${proto ? "drop-shadow-[0_0_4px_rgba(168,85,247,0.95)]" : ""} ${className}`}
+      />
+    );
+  }
+
+  if (variant === "mod") {
+    return (
+      <svg viewBox="0 0 24 24" className={`shrink-0 ${className}`} aria-hidden>
+        <path
+          d="M10.5 2h3l.6 2.5 1.8.8 2.1-1.4 2.1 2.1-1.4 2.1.8 1.8L22 10.5v3l-2.5.6-.8 1.8 1.4 2.1-2.1 2.1-2.1-1.4-1.8.8-.6 2.5h-3l-.6-2.5-1.8-.8-2.1 1.4-2.1-2.1 1.4-2.1-.8-1.8L2 13.5v-3l2.5-.6.8-1.8-1.4-2.1 2.1-2.1 2.1 1.4 1.8-.8z"
+          fill="none"
+          stroke={color}
+          strokeWidth={1.7}
+          strokeLinejoin="round"
+        />
+        <circle cx="12" cy="12" r="4.2" fill={HOLLOW} stroke={color} strokeWidth={1.4} />
+        {!empty && <path d="M12 9.6v4.8M9.6 12h4.8" stroke={color} strokeWidth={1.6} strokeLinecap="round" />}
+      </svg>
+    );
+  }
 
   return (
     <svg viewBox="0 0 24 24" className={`shrink-0 ${className}`} aria-hidden>
-      {kind === "red" && (
-        <>
-          {/* 8개 톱니가 달린 고리 */}
-          <path
-            d="M10.6 1.8h2.8l.5 2.4 1.7.7 2-1.4 2 2-1.4 2 .7 1.7 2.4.5v2.8l-2.4.5-.7 1.7 1.4 2-2 2-2-1.4-1.7.7-.5 2.4h-2.8l-.5-2.4-1.7-.7-2 1.4-2-2 1.4-2-.7-1.7-2.4-.5v-2.8l2.4-.5.7-1.7-1.4-2 2-2 2 1.4 1.7-.7z"
-            fill={isCore ? color : "none"}
-            stroke={color}
-            strokeWidth={1.6}
-            strokeLinejoin="round"
-          />
-          <circle cx="12" cy="12" r={isCore ? 5.2 : 2.6} fill={isCore ? HOLLOW : color} />
-        </>
-      )}
+      {kind === "red" &&
+        (isCore ? (
+          <>
+            {/* 인게임 핵심 공격: 4분할 호 + 가운데 빈 원 */}
+            <circle
+              cx="12"
+              cy="12"
+              r="7.4"
+              fill={HOLLOW}
+              stroke={color}
+              strokeWidth={3.8}
+              strokeDasharray="8.4 3.2"
+              strokeDashoffset="1.6"
+            />
+          </>
+        ) : (
+          <>
+            {/* 일반 공격 속성: 가는 8분할 고리 + 가운데 점 */}
+            <circle
+              cx="12"
+              cy="12"
+              r="8.2"
+              fill="none"
+              stroke={color}
+              strokeWidth={1.8}
+              strokeDasharray="3.8 2.6"
+            />
+            {!empty && <circle cx="12" cy="12" r="2.8" fill={color} />}
+          </>
+        ))}
       {kind === "blue" && (
         <>
           <path
@@ -55,7 +109,7 @@ export function CoreIcon({
           {isCore ? (
             <path d="M12 5.6 16.8 7.3v4.2c0 3.1-2 5.6-4.8 6.8-2.8-1.2-4.8-3.7-4.8-6.8V7.3z" fill={HOLLOW} />
           ) : (
-            <circle cx="12" cy="11.5" r="2.6" fill={color} />
+            !empty && <circle cx="12" cy="11.5" r="2.6" fill={color} />
           )}
         </>
       )}
@@ -72,7 +126,7 @@ export function CoreIcon({
             stroke={color}
             strokeWidth={isCore ? 3 : 1.8}
           />
-          {!isCore && <circle cx="12" cy="13.2" r="2.6" fill={color} />}
+          {!isCore && !empty && <circle cx="12" cy="13.2" r="2.6" fill={color} />}
         </>
       )}
     </svg>

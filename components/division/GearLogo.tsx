@@ -26,6 +26,7 @@ export function GearLogo({
   name,
   className = "h-10 w-10",
   bare = false,
+  watermark = false,
 }: {
   source: GearPiece["source"];
   id: string;
@@ -33,6 +34,8 @@ export function GearLogo({
   className?: string;
   /** 인게임 타일처럼 배경 없이 반투명하게 (기어세트 배너의 검은 바탕은 screen 합성으로 지운다) */
   bare?: boolean;
+  /** 장비 이미지 뒤 배경 엠블럼용 더 은은한 투명도 */
+  watermark?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   const named = source === "named" ? findNamed(id) : undefined;
@@ -51,10 +54,11 @@ export function GearLogo({
   // 장비 타일(bare)은 흰색으로 바꾸고, 브랜드 로고(위키 로고는 둘레에 여백이 있다)와 크기·밝기가 맞도록 상자의 80%만 쓰고 같은 투명도를 준다.
   // 선택 창·장비 목록은 검은 바탕에 초록 문양 그대로 보여준다 (브랜드 배너는 원래 흰 문양)
   if (banner && !failed) {
+    const bareBlend = watermark ? "opacity-35 mix-blend-screen" : "opacity-70 mix-blend-screen";
     return (
       <span
         className={`flex shrink-0 items-center justify-center ${
-          bare ? "opacity-70 mix-blend-screen" : "overflow-hidden rounded-lg bg-black"
+          bare ? bareBlend : "overflow-hidden rounded-lg bg-black"
         } ${named && !bare ? "ring-2 ring-amber-400" : ""} ${className}`}
       >
         <span className="relative h-[80%] w-[80%] overflow-hidden rounded-full">
@@ -73,10 +77,12 @@ export function GearLogo({
     );
   }
 
+  const bareBlend = watermark ? "opacity-35 mix-blend-screen" : "opacity-70 mix-blend-screen";
+
   return (
     <span
       className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg ${
-        bare ? "opacity-70 mix-blend-screen" : "bg-[#0b111d]"
+        bare ? bareBlend : "bg-[#0b111d]"
       } ${named && !bare ? "ring-2 ring-amber-400" : ""} ${className}`}
     >
       {logoSrc && !failed ? (

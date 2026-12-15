@@ -8,7 +8,6 @@ import { WEAPON_CLASSES, WEAPON_ITEMS, type WeaponClassId, type WeaponKind } fro
 import { describeStats } from "./EditorParts";
 import { ExoticGearImage } from "./ExoticGearImage";
 import { GearLogo } from "./GearLogo";
-import { formatShort } from "./ui";
 import { WEAPON_KIND_BADGE, WeaponImage } from "./WeaponTile";
 
 type Category = "weapon" | "gear";
@@ -156,10 +155,26 @@ function WeaponList({ query }: { query: string }) {
                   {w.en && w.en !== w.name && ` · ${w.en}`}
                   {w.base && ` · ${w.base} 기반`}
                 </span>
-                <span className="text-[11px] text-gray-500">
-                  대미지 {formatShort(w.damage)} · {w.rpm}RPM · 탄창 {w.mag}
-                  {w.reload > 0 && ` · 재장전 ${w.reload}초`}
-                </span>
+                <div className="my-1 grid grid-cols-3 gap-x-2 gap-y-0.5 text-[11px] text-gray-500">
+                  <span>
+                    발당 데미지 <b className="tabular-nums text-gray-800">{w.damage.toLocaleString("ko-KR")}</b>
+                  </span>
+                  <span>
+                    RPM <b className="tabular-nums text-gray-800">{w.rpm}</b>
+                  </span>
+                  <span>
+                    탄창 <b className="tabular-nums text-gray-800">{w.mag}</b>
+                  </span>
+                  <span>
+                    재장전 <b className="tabular-nums text-gray-800">{w.reload}초</b>
+                  </span>
+                  <span>
+                    헤드샷 <b className="tabular-nums text-gray-800">{WEAPON_CLASSES[w.cls].baseHsd}%</b>
+                  </span>
+                  <span>
+                    적정 사거리 <b className="tabular-nums text-gray-800">{w.range ?? WEAPON_CLASSES[w.cls].baseRange}m</b>
+                  </span>
+                </div>
                 {w.perfectAttr && <Line title="고유 속성">{w.perfectAttr.desc}</Line>}
                 {w.fixedTalent && <Line title={w.fixedTalent.name}>{w.fixedTalent.desc}</Line>}
                 {w.fixed && <Line>{w.fixed.desc}</Line>}
@@ -203,7 +218,7 @@ function GearList({ query }: { query: string }) {
         ["2피스", describeStats(set.twoPiece)],
         ["3피스", describeStats(set.threePiece)],
         [`4피스 ${set.fourPiece.name}`, describeStats(set.fourPiece.bonus)],
-        [`조끼 ${set.chest.name}`, describeStats(set.chest.bonus)],
+        [`방탄복 ${set.chest.name}`, describeStats(set.chest.bonus)],
         [`배낭 ${set.backpack.name}`, describeStats(set.backpack.bonus)],
       ];
       if (!matches(query, set.name, set.en, ...lines.flat())) continue;

@@ -3,11 +3,11 @@
 import { useRef, useState } from "react";
 import { CHC_CAP } from "@/data/division-gear";
 import type { SavedBuild } from "@/lib/division/storage";
-import { formatShort } from "./ui";
+import { formatNumber } from "./ui";
 
 /**
  * 화면 맨 위에 붙는 빌드 바.
- * 빌드 이름·저장 목록·공유 링크·A/B 비교와, 지속 DPS(직전 변경 대비 증감)·치명타 확률 상한을 한 곳에 모은다.
+ * 빌드 이름·저장 목록·공유 링크와 최대 1발(방어도 기준)·현재 방어도·치확·치명타 데미지·헤드샷 데미지를 한 곳에 모은다.
  */
 export function BuildBar({
   name,
@@ -17,12 +17,11 @@ export function BuildBar({
   onLoad,
   onDelete,
   onShare,
-  hasCompare,
-  onPinCompare,
-  onClearCompare,
-  dps,
-  dpsDelta,
+  maxShotDamage,
+  totalArmor,
   chcRaw,
+  chd,
+  hsd,
 }: {
   name: string;
   onRename: (name: string) => void;
@@ -31,13 +30,13 @@ export function BuildBar({
   onLoad: (id: string) => void;
   onDelete: (id: string) => void;
   onShare: () => Promise<boolean>;
-  hasCompare: boolean;
-  onPinCompare: () => void;
-  onClearCompare: () => void;
-  dps: number;
-  /** 직전 변경 대비 지속 DPS 증감(%) */
-  dpsDelta: number | null;
+  /** 방어도 표적 헤드샷 치명타 기준 무기 1발 최대 피해 */
+  maxShotDamage: number;
+  /** 현재 전체 방어도 */
+  totalArmor: number;
   chcRaw: number;
+  chd: number;
+  hsd: number;
 }) {
   const menuRef = useRef<HTMLDetailsElement>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -104,33 +103,30 @@ export function BuildBar({
           저장
         </BarButton>
         <BarButton onClick={async () => flash((await onShare()) ? "링크를 복사했어요" : "복사하지 못했어요")}>공유 링크</BarButton>
-        <BarButton active={hasCompare} onClick={hasCompare ? onClearCompare : onPinCompare}>
-          {hasCompare ? "B 해제" : "A/B 비교"}
-        </BarButton>
         {notice && <span className="text-xs text-orange-600">{notice}</span>}
 
-        <div className="ml-auto flex items-center gap-4">
-          <div className="text-right">
-            <div className="text-[10px] text-gray-400">지속 DPS</div>
-            <div className="flex items-baseline justify-end gap-1.5">
-              <b className="text-lg tabular-nums leading-none text-gray-900">{formatShort(dps)}</b>
-              {dpsDelta !== null && Math.abs(dpsDelta) >= 0.05 && (
-                <span className={`text-[11px] font-semibold ${dpsDelta > 0 ? "text-emerald-400" : "text-red-400"}`}>
-                  {dpsDelta > 0 ? "▲" : "▼"} {Math.abs(dpsDelta).toFixed(1)}%
-                </span>
-              )}
-            </div>
+        <div className="ml-auto flex flex-wrap items-center gap-3 sm:gap-4">
+          <div className="text-right" title={`방어도 표적 헤드샷 치명타 최대 1발 데미지 ${formatNumber(maxShotDamage)}`}>
+            <div className="text-[10px] text-gray-400">최대 1발</div>
+            <b className="text-base tabular-nums leading-none text-orange-600">{formatNumber(maxShotDamage)}</b>
           </div>
-          <div className="w-20 sm:w-24">
-            <div className="flex justify-between text-[10px] text-gray-400">
-              <span>치확</span>
-              <span className={`tabular-nums ${chcRaw > CHC_CAP ? "text-amber-700" : ""}`}>
-                {+chcRaw.toFixed(1)}/{CHC_CAP}%
-              </span>
-            </div>
-            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-gray-100">
-              <div className="h-full rounded-full bg-orange-500" style={{ width: `${(chc / CHC_CAP) * 100}%` }} />
-            </div>
+          <div className="text-right" title={`현재 전체 방어도 ${formatNumber(totalArmor)}`}>
+            <div className="text-[10px] text-gray-400">방어도</div>
+            <b className="text-base tabular-nums leading-none text-sky-400">{formatNumber(totalArmor)}</b>
+          </div>
+          <div className="text-right" title={chcRaw > CHC_CAP ? `상한 ${CHC_CAP}% (실제 합계 ${+chcRaw.toFixed(1)}%)` : undefined}>
+            <div className="text-[10px] text-gray-400">치명타 확률</div>
+            <b className={`text-base tabular-nums leading-none ${chcRaw > CHC_CAP ? "text-amber-500" : "text-gray-900"}`}>
+              {+chc.toFixed(1)}%
+            </b>
+          </div>
+          <div className="text-right">
+            <div className="text-[10px] text-gray-400">치명타 데미지</div>
+            <b className="text-base tabular-nums leading-none text-gray-900">{+chd.toFixed(1)}%</b>
+          </div>
+          <div className="text-right">
+            <div className="text-[10px] text-gray-400">헤드샷 데미지</div>
+            <b className="text-base tabular-nums leading-none text-gray-900">{+hsd.toFixed(1)}%</b>
           </div>
         </div>
       </div>

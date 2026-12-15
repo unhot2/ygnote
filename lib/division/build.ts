@@ -17,17 +17,25 @@ import {
   type StatKey,
 } from "@/data/division-gear";
 import { EXOTIC_GEAR, findExoticGear, NINJABIKE_BACKPACK_ID } from "@/data/division-exotic-gear";
+import {
+  findSpecialization,
+  SPECIALIZATION_BASE_PULSE_RES,
+  SPECIALIZATION_BASE_WD,
+  type SpecializationId,
+} from "@/data/division-specializations";
 import { NAMED_ITEMS, type NamedItem } from "@/data/division-named";
 import {
   findWeapon,
+  findWeaponMod,
   WEAPON_ATTRIBUTES,
   WEAPON_CLASSES,
   WEAPON_ITEMS,
-  WEAPON_MODS,
+  WEAPON_MOD_SLOTS,
   WEAPON_TALENTS,
   WEAPON_TYPE_CORE,
   type WeaponClassId,
   type WeaponItem,
+  type WeaponModSlotId,
 } from "@/data/division-weapons";
 
 export interface GearPiece {
@@ -44,6 +52,10 @@ export interface GearPiece {
   talent: string | null;
   /** 프로토타입 속성 key ("core", "named", "minor-0", "minor-1", "mod"). 수치가 1.5배가 된다 */
   proto?: string[];
+  /** 직접 수정한 속성 수치 ("core", "minor-0", "minor-1", "mod"). 지정 시 기본/프로토 대신 이 값을 사용한다 */
+  customValues?: Record<string, number>;
+  /** 심화(Expertise) 등급 (0~30). 등급당 해당 부위 기본 방어도 +1% */
+  expertise?: number;
 }
 
 /** 프로토타입 속성은 일반 최대치의 1.5배 */
@@ -51,6 +63,15 @@ export const PROTO_MULTIPLIER = 1.5;
 
 export function protoMultiplier(piece: GearPiece, key: string): number {
   return piece.proto?.includes(key) ? PROTO_MULTIPLIER : 1;
+}
+
+export function gearStatValue(piece: GearPiece, key: string, baseValue: number): number {
+  const custom = piece.customValues?.[key];
+  return custom !== undefined ? custom : baseValue * protoMultiplier(piece, key);
+}
+
+export function weaponProtoMultiplier(weapon: WeaponBuild, key: string): number {
+  return weapon.proto?.includes(key) ? PROTO_MULTIPLIER : 1;
 }
 
 /** 보너스의 스탯 수치를 배율만큼 키운다 (네임드 고유 속성 프로토타입용) */
@@ -75,6 +96,12 @@ export interface WeaponBuild {
   attr: string | null;
   talent: string | null;
   mods: (string | null)[];
+  /** 부위별 무기 부착물 (조준경·탄창·하부 총열·총구) */
+  attachments?: Partial<Record<WeaponModSlotId, string | null>>;
+  /** 프로토타입 속성 key ("core1", "core2", "attr"). 수치가 1.5배가 된다 */
+  proto?: string[];
+  /** 무기 심화 등급 (0~30). 등급당 무기 대미지 +1% */
+  expertise?: number;
 }
 
 export interface Conditions {
@@ -101,6 +128,8 @@ export interface Build {
   weapons: Record<WeaponSlotId, WeaponBuild>;
   /** DPS를 계산하는 기준 무기 */
   activeWeapon: WeaponSlotId;
+  /** 전문화 (화염방사병 등). 모든 전문화는 공통으로 무기 대미지 +15%를 제공한다 */
+  specialization?: SpecializationId | null;
   conditions: Conditions;
 }
 
@@ -152,6 +181,7 @@ export function normalizeBuild(raw: unknown): Build | null {
     gear: { ...empty.gear, ...data.gear },
     weapons,
     activeWeapon: data.activeWeapon ?? "primary",
+    specialization: data.specialization === undefined ? "firewall" : data.specialization,
     conditions: { ...empty.conditions, ...data.conditions },
   };
 }
@@ -209,7 +239,8 @@ export function weaponBuildFrom(weaponId: string): WeaponBuild {
     reload: weapon.reload,
     attr: null,
     talent: null,
-    mods: [null, null],
+    mods: [],
+    attachments: {},
   };
 }
 
@@ -222,6 +253,7 @@ export function createEmptyBuild(): Build {
       sidearm: weaponBuildFrom(DEFAULT_WEAPON.sidearm),
     },
     activeWeapon: "primary",
+    specialization: "firewall",
     conditions: { hsRate: 20, target: "armor", outOfCover: true, conditional: true, shd: true },
   };
 }
@@ -307,6 +339,8 @@ export interface DamageResult {
   crit: number;
   headshot: number;
   headshotCrit: number;
+  armorHeadshotCrit: number;
+  healthHeadshotCrit: number;
   expected: number;
   rpm: number;
   reload: number;
@@ -321,7 +355,7 @@ export interface DamageResult {
 function describeBonus(bonus: Bonus): string {
   const parts = [
     ...(bonus.stats ?? []).map((e) => formatStat(e.stat, e.value)),
-    ...(bonus.amps ?? []).map((a) => `증폭 피해 +${a.value}%`),
+    ...(bonus.amps ?? []).map((a) => `증폭 데미지 +${a.value}%`),
   ];
   if (bonus.note) parts.push(bonus.note);
   return parts.join(", ") || "-";
@@ -348,9 +382,16 @@ export function computeBuild(build: Build, extra: StatEffect[] = []): BuildResul
     stats[stat] += value;
     (sources[stat] ??= []).push({ label, value });
   };
+  const formatAmpLabel = (ampLabel: string, sourceLabel: string) => {
+    const cleaned = sourceLabel.replace(/^(특급|네임드)\s+/, "");
+    const colon = cleaned.indexOf(":");
+    const source = colon >= 0 ? cleaned.slice(0, colon).trim() : cleaned.trim();
+    if (!source || ampLabel === source || ampLabel.includes(`(${source})`)) return ampLabel;
+    return `${ampLabel} (${source})`;
+  };
   const applyBonus = (bonus: Bonus, label: string) => {
     bonus.stats?.forEach((e) => add(e.stat, e.value, label));
-    bonus.amps?.forEach((a) => amps.push(a));
+    bonus.amps?.forEach((a) => amps.push({ ...a, label: formatAmpLabel(a.label, label) }));
   };
 
   // 1. 장비 각 칸: 코어·부가 속성·모드
@@ -359,19 +400,23 @@ export function computeBuild(build: Build, extra: StatEffect[] = []): BuildResul
   for (const slot of GEAR_SLOTS) {
     const piece = build.gear[slot.id];
     if (!piece) continue;
+    // 레벨 40 보호장구 부위 기본 방어도 (+ 심화 등급당 1%)
+    const armorExpertise = Math.min(30, Math.max(0, Math.round(piece.expertise ?? 0)));
+    const pieceBaseArmor = Math.round(slot.baseArmor * (1 + armorExpertise / 100));
+    add("armor", pieceBaseArmor, `${slot.label} 기본 방어도${armorExpertise > 0 ? ` (심화 ${armorExpertise})` : ""}`);
     cores[piece.core] += 1;
     const core = CORE_ATTRIBUTES[piece.core].effect;
-    add(core.stat, core.value * protoMultiplier(piece, "core"), `${slot.label} 코어`);
+    add(core.stat, gearStatValue(piece, "core", core.value), `${slot.label} 코어`);
     piece.minors.slice(0, minorSlotCount(piece.source, piece.id)).forEach((minorId, i) => {
       const minor = MINOR_ATTRIBUTES.find((m) => m.id === minorId);
       if (!minor) return;
-      add(minor.effect.stat, minor.effect.value * protoMultiplier(piece, `minor-${i}`), `${slot.label} 속성`);
+      add(minor.effect.stat, gearStatValue(piece, `minor-${i}`, minor.effect.value), `${slot.label} 속성`);
       attrs[minor.kind] += 1;
     });
     if (slot.hasMod && piece.mod) {
       const mod = MINOR_ATTRIBUTES.find((m) => m.id === piece.mod);
       if (mod) {
-        add(mod.effect.stat, mod.effect.value * protoMultiplier(piece, "mod"), `${slot.label} 모드`);
+        add(mod.effect.stat, gearStatValue(piece, "mod", mod.effect.value), `${slot.label} 모드`);
         attrs[mod.kind] += 1;
       }
     }
@@ -445,7 +490,7 @@ export function computeBuild(build: Build, extra: StatEffect[] = []): BuildResul
       const scaledStats = set.scaledStats?.(hasChest, hasBackpack) ?? [];
       const parts = [
         { title: `${set.name} 4피스: ${set.fourPiece.name}`, short: `4피스 ${set.fourPiece.name}`, bonus: set.fourPiece.bonus, on: true },
-        { title: `조끼 탤런트: ${set.chest.name}`, short: `조끼 ${set.chest.name}`, bonus: set.chest.bonus, on: hasChest },
+        { title: `방탄복 탤런트: ${set.chest.name}`, short: `방탄복 ${set.chest.name}`, bonus: set.chest.bonus, on: hasChest },
         { title: `배낭 탤런트: ${set.backpack.name}`, short: `배낭 ${set.backpack.name}`, bonus: set.backpack.bonus, on: hasBackpack },
       ];
       for (const [i, part] of parts.entries()) {
@@ -453,14 +498,16 @@ export function computeBuild(build: Build, extra: StatEffect[] = []): BuildResul
         if (conditional) applyBonus(part.bonus, part.title);
         // 중첩형 증폭·스탯은 조끼·배낭까지 반영한 최종값을 4피스 줄에 보여준다
         const scaledText = [
-          ...(scaledAmp !== undefined ? [`증폭 피해 +${+scaledAmp.toFixed(1)}%`] : []),
+          ...(scaledAmp !== undefined ? [`증폭 데미지 +${+scaledAmp.toFixed(1)}%`] : []),
           ...scaledStats.map((e) => formatStat(e.stat, e.value)),
         ];
         const detail = i === 0 && scaledText.length ? `${scaledText.join(", ")}, ${describeBonus(part.bonus)}` : describeBonus(part.bonus);
         active.push({ title: part.title, detail, conditional: true, set: true });
         progress.bonuses.push({ title: part.short, detail, conditional: true, set: true });
       }
-      if (conditional && scaledAmp !== undefined) amps.push({ label: set.fourPiece.name, value: +scaledAmp.toFixed(1) });
+      if (conditional && scaledAmp !== undefined) {
+        amps.push({ label: `${set.fourPiece.name} (${set.name} 4세트 효과)`, value: +scaledAmp.toFixed(1) });
+      }
       if (conditional) scaledStats.forEach((e) => add(e.stat, e.value, `${set.name} 4피스`));
     }
   }
@@ -471,49 +518,79 @@ export function computeBuild(build: Build, extra: StatEffect[] = []): BuildResul
     if (piece?.source !== "brand" || !piece.talent) continue;
     const talent = GEAR_TALENTS.find((t) => t.id === piece.talent);
     if (!talent) continue;
-    if (conditional) applyBonus(talent.bonus, talent.name);
-    active.push({ title: `${slotId === "chest" ? "조끼" : "배낭"} 탤런트: ${talent.name}`, detail: talent.desc, conditional: true });
+    if (conditional) applyBonus(talent.bonus, `${slotId === "chest" ? "방탄복" : "배낭"} 탤런트: ${talent.name}`);
+    active.push({ title: `${slotId === "chest" ? "방탄복" : "배낭"} 탤런트: ${talent.name}`, detail: talent.desc, conditional: true });
   }
 
-  // 5. 무기: 핵심 속성 2개(무기군 대미지 + 무기군 고유), 속성, 모드, 탤런트, 네임드·특급 고유 효과
+  // 5. 무기: 핵심 속성 2개(무기군 대미지 + 무기군 고유), 속성, 모드, 탤런트, 네임드·특급 고유 효과, 심화
   const weapon = activeWeaponOf(build);
   const weaponItem = findWeapon(weapon.weaponId);
   const weaponKind = weaponItem?.kind ?? "normal";
   const weaponClass = WEAPON_CLASSES[weapon.cls];
-  add(weaponClass.typeDmgStat, WEAPON_TYPE_CORE, `${weaponClass.label} 코어`);
+  add(weaponClass.typeDmgStat, WEAPON_TYPE_CORE * weaponProtoMultiplier(weapon, "core1"), `${weaponClass.label} 코어`);
   const classCore = weaponItem?.coreOverride ?? weaponClass.core;
-  if (classCore) add(classCore.stat, classCore.value, `${weaponClass.label} 코어`);
+  if (classCore) add(classCore.stat, classCore.value * weaponProtoMultiplier(weapon, "core2"), `${weaponClass.label} 코어`);
   // 무기군 기본 헤드샷 대미지 (돌격소총 55%, 권총 100% 등). 장비 헤드샷 대미지와 더해진다
   if (weaponClass.baseHsd > 0) add("hsd", weaponClass.baseHsd, `${weaponClass.label} 기본 헤드샷`);
 
+  const attrMult = weaponProtoMultiplier(weapon, "attr");
   if (weaponItem?.perfectAttr) {
-    applyBonus(weaponItem.perfectAttr.bonus, `네임드 ${weaponItem.name}`);
-    active.push({ title: `네임드 ${weaponItem.name}`, detail: weaponItem.perfectAttr.desc });
+    applyBonus(scaleBonus(weaponItem.perfectAttr.bonus, attrMult), `네임드 ${weaponItem.name}`);
+    active.push({
+      title: `네임드 ${weaponItem.name}`,
+      detail: attrMult > 1 && weaponItem.perfectAttr.bonus.stats?.length
+        ? weaponItem.perfectAttr.bonus.stats.map((e) => formatStat(e.stat, e.value * attrMult)).join(", ")
+        : weaponItem.perfectAttr.desc,
+    });
   } else {
     const attr = WEAPON_ATTRIBUTES.find((a) => a.id === weapon.attr);
-    if (attr) add(attr.effect.stat, attr.effect.value, "무기 속성");
+    if (attr) add(attr.effect.stat, attr.effect.value * attrMult, "무기 속성");
+  }
+  const expertise = Math.min(30, Math.max(0, Math.round(weapon.expertise ?? 0)));
+  if (expertise > 0) {
+    add("wd", expertise, `무기 심화 (${expertise}등급)`);
   }
   if (weaponItem?.fixed) {
     const title = weaponKind === "exotic" ? `특급 ${weaponItem.name}` : `네임드 ${weaponItem.name}`;
     applyBonus(weaponItem.fixed.bonus, title);
     active.push({ title, detail: weaponItem.fixed.desc });
   }
-  // 특급 무기는 부착물이 고정이라 무기 모드를 쓰지 않는다
-  if (weaponKind !== "exotic") {
-    weapon.mods.forEach((modId) => {
-      const mod = WEAPON_MODS.find((m) => m.id === modId);
-      if (mod) add(mod.effect.stat, mod.effect.value, "무기 모드");
-    });
+  let extraMag = 0;
+  if (weaponKind !== "exotic" && weaponItem?.modSlots?.length) {
+    for (const slotId of weaponItem.modSlots) {
+      const mod = findWeaponMod(slotId, weapon.attachments?.[slotId]);
+      if (!mod) continue;
+      const slotLabel = WEAPON_MOD_SLOTS.find((s) => s.id === slotId)?.label ?? slotId;
+      mod.effects.forEach((e) => add(e.stat, e.value, `${slotLabel} 부착물`));
+      if (mod.magBonus) extraMag += mod.magBonus(weapon.cls);
+      if (mod.note) active.push({ title: `${slotLabel} 부착물: ${mod.label}`, detail: mod.note });
+    }
   }
   const fixedTalent = weaponItem?.fixedTalent;
   const weaponTalent = fixedTalent ?? WEAPON_TALENTS.find((t) => t.id === weapon.talent);
   if (weaponTalent) {
-    if (conditional) applyBonus(weaponTalent.bonus, weaponTalent.name);
+    const talentSource = fixedTalent && weaponItem ? `${weaponItem.name}: ${weaponTalent.name}` : `무기 특수효과: ${weaponTalent.name}`;
+    if (conditional) applyBonus(weaponTalent.bonus, talentSource);
     active.push({ title: `무기 특수효과: ${weaponTalent.name}`, detail: weaponTalent.desc, conditional: true });
   }
 
-  // 6. SHD 레벨 보너스
+  // 6. 전문화 + SHD 레벨 보너스 및 스킬 등급 연동 무기 효과
+  const spec = findSpecialization(build.specialization);
+  if (spec) {
+    add("wd", SPECIALIZATION_BASE_WD, `${spec.name} (전문화 기본)`);
+    add("pulseRes", SPECIALIZATION_BASE_PULSE_RES, `${spec.name} (전문화 기본)`);
+    applyBonus(spec.bonus, spec.name);
+    if (conditional && spec.conditionalBonus) applyBonus(spec.conditionalBonus, `${spec.name} (조건부)`);
+    active.push({
+      title: `전문화: ${spec.name}`,
+      detail: [`무기 대미지 +${SPECIALIZATION_BASE_WD}%`, `펄스 저항 +${SPECIALIZATION_BASE_PULSE_RES}%`, ...spec.effects].join(" · "),
+    });
+  }
   if (build.conditions.shd) SHD_BONUS.forEach((e) => add(e.stat, e.value, "SHD 레벨"));
+  if (weaponItem?.id === "capacitor" && conditional) {
+    const tiers = Math.min(6, stats.skillTier);
+    if (tiers > 0) add("wd", tiers * 7.5, `특급 ${weaponItem.name} (스킬 등급 ${tiers})`);
+  }
   extra.forEach((e) => add(e.stat, e.value, "비교용"));
 
   const chcRaw = stats.chc;
@@ -531,7 +608,7 @@ export function computeBuild(build: Build, extra: StatEffect[] = []): BuildResul
     active,
     totalArmor,
     chcRaw,
-    damage: computeDamage(build, stats, amps),
+    damage: computeDamage(build, stats, amps, extraMag),
   };
 }
 
@@ -539,7 +616,7 @@ export function computeBuild(build: Build, extra: StatEffect[] = []): BuildResul
 export function redAttributeGains(build: Build): { label: string; gain: number }[] {
   const baseDps = computeBuild(build).damage.sustainedDps;
   const candidates: { label: string; effect: StatEffect }[] = [
-    { label: "무기 피해 코어 +15%", effect: CORE_ATTRIBUTES.red.effect },
+    { label: "무기 데미지 코어 +15%", effect: CORE_ATTRIBUTES.red.effect },
     ...MINOR_ATTRIBUTES.filter((m) => m.kind === "red" && m.id !== "wh").map((m) => ({
       label: formatStat(m.effect.stat, m.effect.value),
       effect: m.effect,
@@ -556,10 +633,10 @@ export function redAttributeGains(build: Build): { label: string; gain: number }
 /**
  * 디비전2 피해 공식 (커뮤니티 정리 기준 근사):
  * 기본 피해 × (1 + 무기 피해 + 무기 종류 피해) × (1 + 방어도/체력 피해) × (1 + 엄폐 밖 피해)
- *          × (1 + 치명타 피해 + 헤드샷 피해) × Π(1 + 증폭 피해)
- * 같은 버킷 안은 더하고, 버킷끼리는 곱한다. 치명타 피해와 헤드샷 피해는 한 버킷이라 헤드샷 치명타는 둘을 더한다.
+ *          × (1 + 치명타 데미지 + 헤드샷 피해) × Π(1 + 증폭 피해)
+ * 같은 버킷 안은 더하고, 버킷끼리는 곱한다. 치명타 데미지와 헤드샷 피해는 한 버킷이라 헤드샷 치명타는 둘을 더한다.
  */
-function computeDamage(build: Build, stats: Record<StatKey, number>, amps: AmpEffect[]): DamageResult {
+function computeDamage(build: Build, stats: Record<StatKey, number>, amps: AmpEffect[], extraMag = 0): DamageResult {
   const { conditions } = build;
   const weapon = activeWeaponOf(build);
   const weaponClass = WEAPON_CLASSES[weapon.cls];
@@ -573,39 +650,49 @@ function computeDamage(build: Build, stats: Record<StatKey, number>, amps: AmpEf
 
   const buckets: DamageBucket[] = [
     {
-      label: "무기 피해",
+      label: "무기 데미지",
       multiplier: 1 + (stats.wd + typeDmg) / 100,
-      detail: `무기 피해 ${+stats.wd.toFixed(1)}% + ${weaponClass.label} 피해 ${+typeDmg.toFixed(1)}%`,
+      detail: `무기 데미지 ${+stats.wd.toFixed(1)}% + ${weaponClass.label} 데미지 ${+typeDmg.toFixed(1)}%`,
     },
     {
-      label: conditions.target === "armor" ? "방어도 피해" : "체력 피해",
+      label: "종합 무기 대미지",
+      multiplier: 1 + stats.twd / 100,
+      detail: `종합 무기 대미지 +${+stats.twd.toFixed(1)}%`,
+    },
+    {
+      label: conditions.target === "armor" ? "방어도 데미지" : "생명력 대미지",
       multiplier: 1 + targetDmg / 100,
-      detail: `표적이 ${conditions.target === "armor" ? "방어도" : "체력"} 상태`,
+      detail: `표적이 ${conditions.target === "armor" ? "방어도" : "생명력"} 상태`,
     },
     {
-      label: "엄폐 밖 표적 피해",
+      label: "비엄폐 대상 대미지",
       multiplier: conditions.outOfCover ? 1 + stats.dtooc / 100 : 1,
       detail: conditions.outOfCover ? "표적이 엄폐 밖" : "표적이 엄폐 중 (미적용)",
     },
     {
-      label: "증폭 피해",
+      label: "증폭 데미지",
       multiplier: ampProduct,
       detail: amps.length ? amps.map((a) => `${a.label} ${a.value}%`).join(" × ") : "없음",
     },
   ];
 
+  const wdMult = 1 + (stats.wd + typeDmg) / 100;
+  const twdMult = 1 + stats.twd / 100;
+  const oocMult = conditions.outOfCover ? 1 + stats.dtooc / 100 : 1;
   const body = weapon.damage * buckets.reduce((acc, b) => acc * b.multiplier, 1);
   const crit = body * (1 + chd);
   const headshot = body * (1 + hsd);
   const headshotCrit = body * (1 + chd + hsd);
+  const armorHeadshotCrit = weapon.damage * wdMult * twdMult * (1 + stats.dta / 100) * oocMult * ampProduct * (1 + chd + hsd);
+  const healthHeadshotCrit = weapon.damage * wdMult * twdMult * (1 + stats.dth / 100) * oocMult * ampProduct * (1 + chd + hsd);
   // 치명타·헤드샷은 서로 독립인 확률이고 보너스는 더하므로, 기대 배율은 1 + 치확×치피 + 헤드샷 비율×헤드샷 피해
   const expected = body * (1 + chc * chd + hsRate * hsd);
 
   const rpm = weapon.rpm * (1 + stats.rof / 100);
-  const reload = weapon.reload / (1 + stats.reload / 100);
+  const reload = weapon.reload / Math.max(0.1, 1 + stats.reload / 100);
   const shotsPerSec = rpm / 60;
-  // 탄창 용량 보너스(진정한 애국자·거장 등)는 기본 탄창에 비율로 붙는다
-  const mag = Math.round(weapon.mag * (1 + stats.magSize / 100));
+  // 고정 탄창 부착물(+20발 등)을 더한 뒤 비율 보너스(진정한 애국자·거장 등)를 곱한다
+  const mag = Math.round((weapon.mag + extraMag) * (1 + stats.magSize / 100));
   const magTime = shotsPerSec > 0 ? mag / shotsPerSec : 0;
   const magDamage = expected * mag;
 
@@ -615,6 +702,8 @@ function computeDamage(build: Build, stats: Record<StatKey, number>, amps: AmpEf
     crit,
     headshot,
     headshotCrit,
+    armorHeadshotCrit,
+    healthHeadshotCrit,
     expected,
     rpm,
     reload,

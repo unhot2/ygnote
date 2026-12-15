@@ -80,7 +80,7 @@ export const EXOTIC_GEAR: ExoticGear[] = [
     ["nimble-holster", "민첩 권총집", "Nimble Holster", "red", ["chc", "chd"], false, "회피의 달인", "엄폐물 간 이동 1m마다 방어도 5% 회복", none],
   ]),
   ...rows("kneepads", [
-    ["sawyers-kneepads", "소여의 무릎 보호대", "Sawyer's Kneepads", "blue", ["explosiveRes", "text:생명력"], false, "결사 항전", "움직이지 않으면 1초마다 종합 무기 대미지 +3%, 최대 10중첩", stat("wd", 30)],
+    ["sawyers-kneepads", "소여의 무릎 보호대", "Sawyer's Kneepads", "blue", ["explosiveRes", "text:생명력"], false, "결사 항전", "움직이지 않으면 1초마다 종합 무기 대미지 +3%, 최대 10중첩", stat("twd", 30)],
     ["ninjabike-kneepads", "닌자바이크 메신저 무릎 보호대", "Ninjabike Messenger Kneepads", "red", ["chc", "chd"], false, "파쿠르!", "엄폐물 이동·뛰어넘기 시 재장전되고 5초 동안 보너스 방어도 +25%", none],
     ["acostas-kneepads", "아코스타의 무릎 보호대", "Acosta's Kneepads", "red", ["any", "any"], false, "탈출 계획", "이동 속도 +20%", none],
     ["blacklisters", "블랙리스터", "Blacklisters", "red", ["chc", "chd"], false, "소외", "표시하지 않은 적에게 증폭 대미지 +30% (표시된 적에게 받는 대미지 600% 증폭)", amp("소외", 30)],

@@ -1,9 +1,10 @@
 "use client";
 
 import { GEAR_SLOTS, type CoreId, type GearSlotId } from "@/data/division-gear";
-import { WEAPON_SLOTS, type Build, type BuildResult, type WeaponSlotId } from "@/lib/division/build";
+import { type Build, type BuildResult, type WeaponSlotId } from "@/lib/division/build";
 import { CORE_NAMES, CoreIcon } from "./CoreIcon";
 import { GearSlotCard } from "./GearSlotCard";
+import { SpecializationSlotCard } from "./SpecializationSlotCard";
 import { Panel } from "./ui";
 import { WeaponSlotCard } from "./WeaponSlotCard";
 
@@ -12,12 +13,13 @@ const SLOT_ORDER: GearSlotId[] = ["mask", "backpack", "chest", "gloves", "holste
 const CORES: CoreId[] = ["red", "blue", "yellow"];
 
 /**
- * 장비 패널: 머리에 공격·방어·스킬 핵심/속성 개수, 무기 3칸(주무기 2 + 권총), 보호장구 6칸.
- * DPS·세트 효과는 결과 영역과 빌드 바에서 보여주므로 여기서는 장비만 다룬다.
+ * 장비 패널: 머리에 공격·방어·스킬 핵심/속성 개수,
+ * 상단 전문화 + 권총(2칸), 아래 주무기 + 보조 무기(2칸), 보호장구 6칸.
  */
 export function LoadoutPanel({
   build,
   result,
+  onEditSpecialization,
   onEditSlot,
   onEditWeapon,
   onActivateWeapon,
@@ -25,6 +27,7 @@ export function LoadoutPanel({
 }: {
   build: Build;
   result: BuildResult;
+  onEditSpecialization: () => void;
   onEditSlot: (slot: GearSlotId) => void;
   onEditWeapon: (slot: WeaponSlotId) => void;
   onActivateWeapon: (slot: WeaponSlotId) => void;
@@ -39,7 +42,7 @@ export function LoadoutPanel({
           <span className="flex items-center gap-2 text-xs">
             {CORES.map((core) => (
               <span key={core} className="flex items-center gap-1" title={`${CORE_NAMES[core]} 핵심 ${result.cores[core]} · 속성 ${result.attrs[core]}`}>
-                <CoreIcon kind={core} className="h-3.5 w-3.5" />
+                <CoreIcon kind={core} className="h-4 w-4" />
                 <b className="tabular-nums text-gray-900">{result.cores[core]}</b>
                 <span className="tabular-nums text-gray-400">/{result.attrs[core]}</span>
               </span>
@@ -52,19 +55,37 @@ export function LoadoutPanel({
       }
     >
       <div className="flex flex-col gap-2">
-        <h3 className="text-[11px] font-semibold text-gray-400">무기 · 주무기 2 + 권총</h3>
-        <div className="grid grid-cols-3 gap-2">
-          {WEAPON_SLOTS.map((slot) => (
+        <h3 className="text-[11px] font-semibold text-gray-400">전문화 · 무기</h3>
+        {/* 1줄: 전문화 + 권총 (2칸) */}
+        <div className="grid grid-cols-2 gap-2">
+          <SpecializationSlotCard specialization={build.specialization ?? null} onClick={onEditSpecialization} />
+          <WeaponSlotCard
+            label="권총"
+            weapon={build.weapons.sidearm}
+            active={build.activeWeapon === "sidearm"}
+            onClick={() => onEditWeapon("sidearm")}
+            onActivate={() => onActivateWeapon("sidearm")}
+          />
+        </div>
+        {/* 2줄: 주무기 + 보조 무기 (2칸) */}
+        <div className="grid grid-cols-2 gap-2">
+          {(
+            [
+              ["primary", "주무기"],
+              ["secondary", "보조 무기"],
+            ] as const
+          ).map(([id, label]) => (
             <WeaponSlotCard
-              key={slot.id}
-              label={slot.label}
-              weapon={build.weapons[slot.id]}
-              active={build.activeWeapon === slot.id}
-              onClick={() => onEditWeapon(slot.id)}
-              onActivate={() => onActivateWeapon(slot.id)}
+              key={id}
+              label={label}
+              weapon={build.weapons[id]}
+              active={build.activeWeapon === id}
+              onClick={() => onEditWeapon(id)}
+              onActivate={() => onActivateWeapon(id)}
             />
           ))}
         </div>
+
         <h3 className="mt-1 text-[11px] font-semibold text-gray-400">보호장구</h3>
         <div className="grid grid-cols-2 gap-2">
           {SLOT_ORDER.map((id) => {

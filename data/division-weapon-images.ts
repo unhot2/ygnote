@@ -52,6 +52,7 @@ export const WEAPON_IMAGES: Record<string, string> = {
   g28: "/division/weapons/g28.webp",
   "lw-m4": "/division/weapons/lw-m4.webp",
   lvoa: "/division/weapons/lvoa.webp",
+  lexington: "/division/weapons/lexington.webp",
   mdr: "/division/weapons/mdr.webp",
   "acr-ss": "/division/weapons/acr-ss.webp",
   m1a: "/division/weapons/m1a.webp",

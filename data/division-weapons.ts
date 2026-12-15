@@ -19,21 +19,30 @@ export type WeaponClassId = "ar" | "smg" | "lmg" | "rifle" | "mmr" | "shotgun" |
  */
 export const WEAPON_CLASSES: Record<
   WeaponClassId,
-  { label: string; typeDmgStat: StatKey; core: StatEffect | null; coreLabel: string; baseHsd: number }
+  { label: string; typeDmgStat: StatKey; core: StatEffect | null; coreLabel: string; baseHsd: number; baseRange: number }
 > = {
-  ar: { label: "돌격소총", typeDmgStat: "arDmg", core: { stat: "dth", value: 21 }, coreLabel: "생명력 대미지 +21%", baseHsd: 55 },
-  smg: { label: "기관단총", typeDmgStat: "smgDmg", core: { stat: "chc", value: 21 }, coreLabel: "치명타 확률 +21%", baseHsd: 50 },
-  lmg: { label: "경기관총", typeDmgStat: "lmgDmg", core: { stat: "dtooc", value: 12 }, coreLabel: "비엄폐 대상 대미지 +12%", baseHsd: 65 },
-  rifle: { label: "소총", typeDmgStat: "rifleDmg", core: { stat: "chd", value: 34 }, coreLabel: "치명타 대미지 +34%", baseHsd: 80 },
-  mmr: { label: "지정사수소총", typeDmgStat: "mmrDmg", core: { stat: "hsd", value: 111 }, coreLabel: "헤드샷 대미지 +111%", baseHsd: 0 },
-  shotgun: { label: "산탄총", typeDmgStat: "shotgunDmg", core: { stat: "dta", value: 12 }, coreLabel: "방어도 대상 대미지 +12%", baseHsd: 45 },
-  pistol: { label: "권총", typeDmgStat: "pistolDmg", core: null, coreLabel: "고유 핵심 속성 없음", baseHsd: 100 },
+  ar: { label: "돌격소총", typeDmgStat: "arDmg", core: { stat: "dth", value: 21 }, coreLabel: "생명력 대미지 +21%", baseHsd: 55, baseRange: 28 },
+  smg: { label: "기관단총", typeDmgStat: "smgDmg", core: { stat: "chc", value: 21 }, coreLabel: "치명타 확률 +21%", baseHsd: 50, baseRange: 16 },
+  lmg: { label: "경기관총", typeDmgStat: "lmgDmg", core: { stat: "dtooc", value: 12 }, coreLabel: "비엄폐 대상 대미지 +12%", baseHsd: 65, baseRange: 35 },
+  rifle: { label: "소총", typeDmgStat: "rifleDmg", core: { stat: "chd", value: 34 }, coreLabel: "치명타 대미지 +34%", baseHsd: 80, baseRange: 50 },
+  mmr: { label: "지정사수소총", typeDmgStat: "mmrDmg", core: { stat: "hsd", value: 111 }, coreLabel: "헤드샷 대미지 +111%", baseHsd: 0, baseRange: 60 },
+  shotgun: { label: "산탄총", typeDmgStat: "shotgunDmg", core: { stat: "dta", value: 12 }, coreLabel: "방어도 대상 대미지 +12%", baseHsd: 45, baseRange: 14 },
+  pistol: { label: "권총", typeDmgStat: "pistolDmg", core: null, coreLabel: "고유 핵심 속성 없음", baseHsd: 100, baseRange: 20 },
 };
 
 /** 무기군 대미지 핵심 속성 (모든 무기 공통) */
 export const WEAPON_TYPE_CORE = 15;
 
 export type WeaponKind = "normal" | "named" | "exotic";
+
+export type WeaponModSlotId = "optic" | "mag" | "underbarrel" | "muzzle";
+
+export const WEAPON_MOD_SLOTS: { id: WeaponModSlotId; label: string }[] = [
+  { id: "optic", label: "조준경" },
+  { id: "mag", label: "탄창" },
+  { id: "underbarrel", label: "하부 총열" },
+  { id: "muzzle", label: "총구" },
+];
 
 export interface WeaponItem {
   id: string;
@@ -48,6 +57,10 @@ export interface WeaponItem {
   mag: number;
   /** 재장전 시간(초). 0이면 재장전이 필요 없다 */
   reload: number;
+  /** 적정 사거리(m). 미지정 시 무기군 기본 사거리 사용 */
+  range?: number;
+  /** 장착 가능한 부착물 부위 (특급 무기는 고정 부착물이라 사용하지 않음) */
+  modSlots?: WeaponModSlotId[];
   /** 네임드·특급의 기반 무기 */
   base?: string;
   /** 네임드 고유 속성. 무기 속성 자리를 고정으로 차지한다 */
@@ -69,8 +82,74 @@ const none: Bonus = {};
 
 type NormalRow = [id: string, name: string, damage: number, rpm: number, mag: number, reload: number];
 
+const ALL_MOD_SLOTS: WeaponModSlotId[] = ["optic", "mag", "underbarrel", "muzzle"];
+
+/** 모든 부위(4칸)가 아닌 무기의 실제 장착 가능 부착물 부위 */
+const MOD_SLOT_OVERRIDES: Record<string, WeaponModSlotId[]> = {
+  // 돌격소총
+  akm: ["optic", "mag", "underbarrel"],
+  f2000: ["optic", "mag", "muzzle"],
+  "honey-badger": ["optic", "mag", "underbarrel"],
+  pdr: ["optic", "mag", "underbarrel"],
+  // 기관단총
+  mp7: ["optic", "underbarrel"],
+  p90: ["mag", "muzzle"],
+  smg9: ["optic", "mag", "muzzle"],
+  pp19: ["optic", "mag", "muzzle"],
+  m1928: ["mag"],
+  tommy: [],
+  // 경기관총
+  "m60-classic": ["optic", "mag", "underbarrel"],
+  stoner: ["optic", "mag", "underbarrel"],
+  gr9: ["mag", "underbarrel", "muzzle"],
+  // 산탄총
+  db: [],
+  "sawed-off": [],
+  spas12: ["mag"],
+  m870: ["optic", "mag", "muzzle"],
+  acs12: ["optic", "mag", "muzzle"],
+  super90: ["optic", "mag", "underbarrel"],
+  sasg: ["optic", "mag", "underbarrel"],
+  ksg: ["optic", "mag", "underbarrel"],
+  six12: ["optic", "mag", "underbarrel"],
+  // 지정사수소총
+  model700: ["optic", "mag", "muzzle"],
+  "m44-classic": ["optic"],
+  sr1: ["optic", "mag", "underbarrel"],
+  // 소총
+  m1a: ["optic", "mag", "muzzle"],
+  "m1a-classic": ["optic", "mag", "muzzle"],
+  r1886: ["mag"],
+  // 권총
+  diceros: ["mag"],
+  magnum586: ["mag"],
+  d50: ["optic"],
+  maxim9: ["mag"],
+  "93r": ["mag", "muzzle"],
+  m45a1: ["mag", "muzzle"],
+  m1911: ["mag", "muzzle"],
+  kard45: ["mag", "muzzle"],
+  pf45: ["mag", "underbarrel"],
+  "pf45-custom": ["mag", "underbarrel"],
+  m9: ["mag", "underbarrel"],
+  "m9-officer": ["mag", "underbarrel"],
+  px4: ["mag", "underbarrel"],
+  x45: ["mag", "underbarrel"],
+  p320: ["mag", "underbarrel"],
+};
+
 function normals(cls: WeaponClassId, list: NormalRow[]): WeaponItem[] {
-  return list.map(([id, name, damage, rpm, mag, reload]) => ({ id, name, kind: "normal", cls, damage, rpm, mag, reload }));
+  return list.map(([id, name, damage, rpm, mag, reload]) => ({
+    id,
+    name,
+    kind: "normal",
+    cls,
+    damage,
+    rpm,
+    mag,
+    reload,
+    modSlots: MOD_SLOT_OVERRIDES[id] ?? ALL_MOD_SLOTS,
+  }));
 }
 
 const NORMAL_WEAPONS: WeaponItem[] = [
@@ -218,6 +297,7 @@ function nameds(list: NamedRow[]): WeaponItem[] {
       rpm: base.rpm,
       mag: base.mag,
       reload: base.reload,
+      modSlots: base.modSlots,
       base: base.name,
       ...override,
     };
@@ -243,7 +323,7 @@ const NAMED_WEAPONS: WeaponItem[] = nameds([
   ["kingbreaker", "왕 분쇄자", "Kingbreaker", "tkb408", "T", "완벽한 심정지", "펄스에 탐지된 적에 대한 무기 대미지 +20%", stat("wd", 20)],
   ["born-great", "위대한 혈통", "Born Great", "g36", "T", "완벽한 안정화", "사격할 때마다 명중률·안정성 +1%, 최대 75%", none],
   ["the-drill", "드릴", "The Drill", "carbine7", "T", "완벽한 정밀 타격", "20m 밖 처치로 쌓은 중첩으로 20m 내 적에게 5초 동안 증폭 대미지 +35%", amp("완벽한 정밀 타격", 35)],
-  ["lexington", "렉싱턴", "Lexington", "police-m4", "F", null, "+3.8% 기본 대미지 (경찰용 M4 능력치, LVOA-C 외형)", none, { damage: Math.round(46900 * 1.038) }],
+  ["lexington", "렉싱턴", "Lexington", "police-m4", "F", null, "+5% 기본 대미지 (경찰용 M4 능력치, LVOA-C 외형)", none, { damage: 49300 }],
   ["first-sight", "첫눈에 반하다", "First Sight", "akm", "F", null, "+30% 헤드샷 대미지", stat("hsd", 30)],
   ["goalie", "골키퍼", "Goalie", "fal", "T", "완벽한 압통점", "상태이상 효과에 걸린 적에 대한 무기 대미지 20% 증폭", amp("완벽한 압통점", 20)],
   ["lud", "루드", "Lud", "mk16", "T", "완벽한 능률화", "재사용 대기시간 중인 스킬이 없을 때 무기 대미지 +47%", stat("wd", 47)],
@@ -386,7 +466,7 @@ const EXOTIC_WEAPONS: WeaponItem[] = exotics([
   ["eagle-bearer", "독수리를 거느린 자", "Eagle Bearer", "ar", null, [47400, 850, 60, 2.3], "치명타 확률 +15%, 탄약 +30, 무기 조작력 +10%, 치명타 대미지 +20%", stats(["chc", 15], ["wh", 10], ["chd", 20]), "독수리의 공격", "사격할수록 명중률 최대 60% 증가, 헤드샷 처치 시 받은 대미지를 보류하는 집념 버프", none],
   ["chameleon", "카멜레온", "Chameleon", "ar", null, [44700, 900, 50, 2.4], "치명타 확률 +15%, 탄약 +20, 명중률 +30%, 안정성 +30%", stat("chc", 15), "적응 본능", "바디샷 65회 적중 시 45초 동안 무기 대미지 +90% (바디샷 버프 가정)", stat("wd", 90)],
   ["bighorn", "빅혼", "The Bighorn", "ar", null, [57200, 800, 42, 2.2], "헤드샷 대미지 +30%, 재장전 속도 +10%, 명중률 +40%, 치명타 확률 +15%", stats(["hsd", 30], ["reload", 10], ["chc", 15]), "거물 사냥꾼", "조준경 조준 시 반자동으로 전환되어 각 탄환이 450% 무기 대미지, 헤드샷마다 헤드샷 대미지 +6%", none],
-  ["capacitor", "축전기", "Capacitor", "ar", null, [57600, 700, 41, 2.3], "치명타 확률 +15%, 탄약 +11, 무기 조작력 +10%, 치명타 대미지 +20%", stats(["chc", 15], ["wh", 10], ["chd", 20]), "축전", "적중마다 스킬 대미지 +1.5% (최대 40중첩), 스킬 등급 하나당 무기 대미지 +7.5%", none, { stat: "dta", value: 12 }],
+  ["capacitor", "축전기", "Capacitor", "ar", null, [57600, 700, 41, 2.3], "치명타 확률 +15%, 탄약 +11, 무기 조작력 +10%, 치명타 대미지 +20%", stats(["chc", 15], ["wh", 10], ["chd", 20]), "축전", "적중마다 스킬 대미지 +1.5% (최대 40중첩), 스킬 등급 하나당 무기 대미지 +7.5%", stat("skillDmg", 60), { stat: "dta", value: 12 }],
   ["st-elmos-engine", "성 엘모의 엔진", "St. Elmo's Engine", "ar", null, [46900, 850, 70, 2.25], "치명타 대미지 +15%, 탄약 +40, 무기 조작력 +10%, 치명타 확률 +15%", stats(["chd", 15], ["wh", 10], ["chc", 15]), "악툼 에스트", "100회 적중 시 다음 탄창이 충격탄으로 보충", none],
   ["strega", "스트레가", "Strega", "ar", null, [57600, 700, 40, 1.9], "치명타 대미지 +5%, 탄약 +20, 무기 조작력 +10%, 치명타 확률 +15%", stats(["chd", 5], ["wh", 10], ["chc", 15]), "불안", "처치 시 20m 내 적에게 징표, 징표 하나당 증폭 대미지 +25% (최대 5개 가정)", amp("불안", 125)],
   ["agitator", "선동가", "Agitator", "ar", "F2000", [49100, 850, 50, 2.4], "치명타 확률 +15%, 탄약 +20, 교체 속도 +50%", stat("chc", 15), "동요", "10초 수납 후 이 무기로 교체하면 20초 동안 발사 속도 +30%, 무기 대미지 +30%", stats(["rof", 30], ["wd", 30])],
@@ -457,11 +537,68 @@ export const WEAPON_ATTRIBUTES: { id: string; effect: StatEffect }[] = [
   { id: "reload", effect: { stat: "reload", value: 12 } },
 ];
 
-/** 무기 모드 (조준경·총구·탄창 등에서 나오는 주요 보너스) */
+export interface WeaponModOption {
+  id: string;
+  label: string;
+  labelFor?: (cls: WeaponClassId) => string;
+  effects: StatEffect[];
+  /** 기본 탄창에 더해지는 고정 탄약 수 (대용량 탄창 등) */
+  magBonus?: (cls: WeaponClassId) => number;
+  note?: string;
+}
+
+const extMagAmount = (cls: WeaponClassId) => (cls === "lmg" ? 35 : cls === "shotgun" ? 2 : cls === "mmr" || cls === "pistol" ? 5 : 20);
+
+/** 부위별 무기 부착물 (주요 전투 보너스 기준) */
+export const WEAPON_MODS_BY_SLOT: Record<WeaponModSlotId, WeaponModOption[]> = {
+  optic: [
+    { id: "optic-chc", label: "치명타 확률 +5%", effects: [{ stat: "chc", value: 5 }] },
+    { id: "optic-chd", label: "치명타 데미지 +5%", effects: [{ stat: "chd", value: 5 }] },
+    { id: "optic-hsd", label: "헤드샷 데미지 +10%", effects: [{ stat: "hsd", value: 10 }] },
+    { id: "optic-hsd-30", label: "헤드샷 데미지 +30% (8배율)", effects: [{ stat: "hsd", value: 30 }] },
+    { id: "optic-acc", label: "명중률 +10%", effects: [{ stat: "accuracy", value: 10 }] },
+    { id: "optic-stab", label: "안정성 +10%", effects: [{ stat: "stability", value: 10 }] },
+  ],
+  mag: [
+    {
+      id: "mag-ext",
+      label: "대용량 탄창",
+      labelFor: (cls) => `대용량 탄창 (+${extMagAmount(cls)}발, 재장전 -10%)`,
+      effects: [{ stat: "reload", value: -10 }],
+      magBonus: extMagAmount,
+    },
+    { id: "mag-chc", label: "치명타 확률 +5%", effects: [{ stat: "chc", value: 5 }] },
+    { id: "mag-chd", label: "치명타 데미지 +10%", effects: [{ stat: "chd", value: 10 }] },
+    { id: "mag-reload", label: "재장전 속도 +20%", effects: [{ stat: "reload", value: 20 }] },
+    { id: "mag-rof", label: "연사력 +5%", effects: [{ stat: "rof", value: 5 }] },
+  ],
+  underbarrel: [
+    { id: "ub-chc", label: "치명타 확률 +5%", effects: [{ stat: "chc", value: 5 }] },
+    { id: "ub-chd", label: "치명타 데미지 +5%", effects: [{ stat: "chd", value: 5 }] },
+    { id: "ub-reload", label: "재장전 속도 +10%", effects: [{ stat: "reload", value: 10 }] },
+    { id: "ub-stab", label: "안정성 +10%", effects: [{ stat: "stability", value: 10 }] },
+    { id: "ub-acc", label: "명중률 +10%", effects: [{ stat: "accuracy", value: 10 }] },
+    { id: "ub-pulse", label: "링크된 레이저 포인터 (자동 펄스)", effects: [], note: "조준 시 적에게 자동 펄스 부여 (전문기술자)" },
+  ],
+  muzzle: [
+    { id: "muzzle-chc", label: "치명타 확률 +5%", effects: [{ stat: "chc", value: 5 }] },
+    { id: "muzzle-chd", label: "치명타 데미지 +5%", effects: [{ stat: "chd", value: 5 }] },
+    { id: "muzzle-hsd", label: "헤드샷 데미지 +10%", effects: [{ stat: "hsd", value: 10 }] },
+    { id: "muzzle-stab", label: "안정성 +10%", effects: [{ stat: "stability", value: 10 }] },
+    { id: "muzzle-acc", label: "명중률 +10%", effects: [{ stat: "accuracy", value: 10 }] },
+  ],
+};
+
+export function findWeaponMod(slot: WeaponModSlotId, id: string | null | undefined): WeaponModOption | undefined {
+  if (!id) return undefined;
+  return WEAPON_MODS_BY_SLOT[slot].find((m) => m.id === id);
+}
+
+/** 호환용 flat 목록 */
 export const WEAPON_MODS: { id: string; label: string; effect: StatEffect }[] = [
   { id: "chc", label: "치명타 확률 +5%", effect: { stat: "chc", value: 5 } },
-  { id: "chd", label: "치명타 피해 +10%", effect: { stat: "chd", value: 10 } },
-  { id: "hsd", label: "헤드샷 피해 +10%", effect: { stat: "hsd", value: 10 } },
+  { id: "chd", label: "치명타 데미지 +10%", effect: { stat: "chd", value: 10 } },
+  { id: "hsd", label: "헤드샷 데미지 +10%", effect: { stat: "hsd", value: 10 } },
   { id: "reload", label: "재장전 속도 +20%", effect: { stat: "reload", value: 20 } },
   { id: "rof", label: "연사력 +5%", effect: { stat: "rof", value: 5 } },
 ];
@@ -500,4 +637,20 @@ export const WEAPON_TALENTS: WeaponTalent[] = [
   { id: "rifleman", name: "소총수", desc: "헤드샷마다 무기 대미지 증가, 최대 중첩 가정", bonus: stat("wd", 50) },
   { id: "preservation", name: "보존", desc: "처치 시 5초에 걸쳐 방어도 10% 회복", bonus: none },
   { id: "future-perfect", name: "완벽한 미래", desc: "무기로 처치 시 15초 동안 스킬 등급 +1, 최대 3중첩", bonus: none },
+  { id: "measured", name: "신중함", desc: "탄창 전반부 발사 속도 +20%·무기 대미지 -30%, 후반부 발사 속도 -20%·총 무기 대미지 +30%", bonus: stat("twd", 30) },
+  { id: "steady-handed", name: "안정성", desc: "적중 시 명중률·안정성 +1%, 100중첩 시 탄창 자동 재충전", bonus: stats(["accuracy", 50], ["stability", 50]) },
+  { id: "overwhelm", name: "압도적 화력", desc: "엄폐하지 않은 적 제압 시 12초 동안 무기 대미지 +10%, 최대 4중첩", bonus: stat("wd", 40) },
+  { id: "frenzy", name: "광란", desc: "빈 탄창 재장전 시 탄창 10발당 5초 동안 발사 속도·무기 대미지 +3%", bonus: stats(["rof", 15], ["wd", 15]) },
+  { id: "unhinged", name: "불안정", desc: "무기 대미지 +18%, 무기 안정성·명중률 -25%", bonus: stats(["wd", 18], ["stability", -25], ["accuracy", -25]) },
+  { id: "boomerang", name: "부메랑", desc: "치명타 적중 시 50% 확률로 탄환 반환, 다음 발 대미지 +40%", bonus: amp("부메랑", 15) },
+  { id: "lucky-shot", name: "행운의 한 발", desc: "탄창 용량 +20%, 엄폐 상태에서 빗나간 탄환 반환", bonus: stat("magSize", 20) },
+  { id: "determined", name: "단호함", desc: "헤드샷 처치 후 다음 사격이 반드시 헤드샷으로 적중", bonus: none },
+  { id: "first-blood", name: "첫 번째 피", desc: "비전투 상태에서 재장전 시 첫 발은 적중 부위와 무관하게 헤드샷 대미지 적용", bonus: none },
+  { id: "pummel", name: "연타", desc: "연속 3회 처치 시 탄창 즉시 재충전 및 10초 동안 무기 대미지 +40%", bonus: stat("wd", 40) },
+  { id: "perpetuation", name: "영속성", desc: "헤드샷 적중 시 다음 상태이상 효과 피해·지속시간 +50%", bonus: none },
+  { id: "reformation", name: "개조", desc: "헤드샷 적중 시 15초 동안 스킬 치유량 +30%", bonus: stat("repair", 30) },
+  { id: "behind-you", name: "기습", desc: "사용자를 바라보지 않는 대상에게 무기 대미지 +20%", bonus: stat("wd", 20) },
+  { id: "outsider", name: "외부인", desc: "처치 시 10초 동안 적정 사거리 +100%·명중률 +100%", bonus: stat("accuracy", 100) },
+  { id: "overflowing", name: "넘치는 탄창", desc: "빈 탄창에서 재장전 3회마다 기본 탄창 용량 +100%", bonus: none },
+  { id: "sledgehammer", name: "슬레지해머", desc: "수류탄으로 피해 입힌 대상에게 10초 동안 방어도 피해 +40%", bonus: stat("dta", 40) },
 ];

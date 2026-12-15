@@ -12,8 +12,9 @@
 /** 시뮬레이터가 합산하는 스탯 종류. 값은 모두 % 단위(방어도·스킬 티어만 정수) */
 export type StatKey =
   | "wd" // 무기 피해 (가산)
+  | "twd" // 종합 무기 대미지 (총 무기 대미지 합산 버킷)
   | "chc" // 치명타 확률
-  | "chd" // 치명타 피해
+  | "chd" // 치명타 데미지
   | "hsd" // 헤드샷 피해
   | "wh" // 무기 조작
   | "rof" // 연사력
@@ -58,21 +59,22 @@ export interface StatInfo {
 }
 
 export const STAT_INFO: Record<StatKey, StatInfo> = {
-  wd: { label: "무기 피해", unit: "%", group: "offense" },
+  wd: { label: "무기 데미지", unit: "%", group: "offense" },
+  twd: { label: "종합 무기 대미지", unit: "%", group: "offense" },
   chc: { label: "치명타 확률", unit: "%", group: "offense" },
-  chd: { label: "치명타 피해", unit: "%", group: "offense" },
-  hsd: { label: "헤드샷 피해", unit: "%", group: "offense" },
-  dta: { label: "방어도 피해", unit: "%", group: "offense" },
-  dth: { label: "체력 피해", unit: "%", group: "offense" },
-  dtooc: { label: "엄폐 밖 표적 피해", unit: "%", group: "offense" },
-  arDmg: { label: "돌격소총 피해", unit: "%", group: "offense" },
-  smgDmg: { label: "기관단총 피해", unit: "%", group: "offense" },
-  lmgDmg: { label: "경기관총 피해", unit: "%", group: "offense" },
-  rifleDmg: { label: "소총 피해", unit: "%", group: "offense" },
-  mmrDmg: { label: "지정사수소총 피해", unit: "%", group: "offense" },
-  shotgunDmg: { label: "산탄총 피해", unit: "%", group: "offense" },
-  pistolDmg: { label: "권총 피해", unit: "%", group: "offense" },
-  explosiveDmg: { label: "폭발 피해", unit: "%", group: "offense" },
+  chd: { label: "치명타 데미지", unit: "%", group: "offense" },
+  hsd: { label: "헤드샷 데미지", unit: "%", group: "offense" },
+  dta: { label: "방어도 데미지", unit: "%", group: "offense" },
+  dth: { label: "생명력 대미지", unit: "%", group: "offense" },
+  dtooc: { label: "비엄폐 대상 대미지", unit: "%", group: "offense" },
+  arDmg: { label: "돌격소총 데미지", unit: "%", group: "offense" },
+  smgDmg: { label: "기관단총 데미지", unit: "%", group: "offense" },
+  lmgDmg: { label: "경기관총 데미지", unit: "%", group: "offense" },
+  rifleDmg: { label: "소총 데미지", unit: "%", group: "offense" },
+  mmrDmg: { label: "지정사수소총 데미지", unit: "%", group: "offense" },
+  shotgunDmg: { label: "산탄총 데미지", unit: "%", group: "offense" },
+  pistolDmg: { label: "권총 데미지", unit: "%", group: "offense" },
+  explosiveDmg: { label: "폭발 데미지", unit: "%", group: "offense" },
   wh: { label: "무기 조작", unit: "%", group: "handling" },
   rof: { label: "연사력", unit: "%", group: "handling" },
   reload: { label: "재장전 속도", unit: "%", group: "handling" },
@@ -91,7 +93,7 @@ export const STAT_INFO: Record<StatKey, StatInfo> = {
   pulseRes: { label: "펄스 저항", unit: "%", group: "defense" },
   incomingRepairs: { label: "받는 수리량", unit: "%", group: "defense" },
   skillTier: { label: "스킬 티어", unit: "", group: "skill" },
-  skillDmg: { label: "스킬 피해", unit: "%", group: "skill" },
+  skillDmg: { label: "스킬 데미지", unit: "%", group: "skill" },
   skillHaste: { label: "스킬 가속", unit: "%", group: "skill" },
   skillDur: { label: "스킬 지속시간", unit: "%", group: "skill" },
   repair: { label: "수리 스킬", unit: "%", group: "skill" },
@@ -122,20 +124,20 @@ export interface Bonus {
 
 export type GearSlotId = "mask" | "backpack" | "chest" | "gloves" | "holster" | "kneepads";
 
-export const GEAR_SLOTS: { id: GearSlotId; label: string; icon: string; hasMod: boolean; hasTalent: boolean }[] = [
-  { id: "mask", label: "마스크", icon: "😷", hasMod: true, hasTalent: false },
-  { id: "chest", label: "조끼", icon: "🦺", hasMod: true, hasTalent: true },
-  { id: "backpack", label: "배낭", icon: "🎒", hasMod: true, hasTalent: true },
-  { id: "gloves", label: "장갑", icon: "🧤", hasMod: false, hasTalent: false },
-  { id: "holster", label: "권총집", icon: "🔫", hasMod: false, hasTalent: false },
-  { id: "kneepads", label: "무릎보호대", icon: "🦵", hasMod: false, hasTalent: false },
+export const GEAR_SLOTS: { id: GearSlotId; label: string; icon: string; hasMod: boolean; hasTalent: boolean; baseArmor: number }[] = [
+  { id: "mask", label: "마스크", icon: "😷", hasMod: true, hasTalent: false, baseArmor: 80_000 },
+  { id: "chest", label: "방탄복", icon: "🦺", hasMod: true, hasTalent: true, baseArmor: 158_000 },
+  { id: "backpack", label: "배낭", icon: "🎒", hasMod: true, hasTalent: true, baseArmor: 131_000 },
+  { id: "gloves", label: "장갑", icon: "🧤", hasMod: false, hasTalent: false, baseArmor: 80_000 },
+  { id: "holster", label: "권총집", icon: "🔫", hasMod: false, hasTalent: false, baseArmor: 122_000 },
+  { id: "kneepads", label: "무릎보호대", icon: "🦵", hasMod: false, hasTalent: false, baseArmor: 99_000 },
 ];
 
 export type CoreId = "red" | "blue" | "yellow";
 
 export const CORE_ATTRIBUTES: Record<CoreId, { label: string; effect: StatEffect }> = {
-  red: { label: "무기 피해 +15%", effect: { stat: "wd", value: 15 } },
-  blue: { label: "방어도 +170,370", effect: { stat: "armor", value: 170370 } },
+  red: { label: "무기 데미지 +15%", effect: { stat: "wd", value: 15 } },
+  blue: { label: "방어도 +170,000", effect: { stat: "armor", value: 170000 } },
   yellow: { label: "스킬 티어 +1", effect: { stat: "skillTier", value: 1 } },
 };
 
@@ -368,7 +370,7 @@ export const GEAR_SETS: GearSet[] = [
       name: "적대적 교섭",
       bonus: {
         stats: [{ stat: "chd", value: 100 }],
-        note: "치명타로 징표를 남긴 적들에게 피해 65% 전파 (단일 표적 DPS 미반영), 징표 대상 처치 시 전투 종료까지 치명타 피해 +10%, 최대 10중첩 (최대 중첩 가정)",
+        note: "치명타로 징표를 남긴 적들에게 피해 65% 전파 (단일 표적 DPS 미반영), 징표 대상 처치 시 전투 종료까지 치명타 데미지 +10%, 최대 10중첩 (최대 중첩 가정)",
       },
     },
     chest: { name: "물 반 고기 반", bonus: { note: "징표 개수 3개 → 5개" } },
@@ -524,9 +526,10 @@ export const GEAR_SETS: GearSet[] = [
     en: "Hotshot",
     twoPiece: s("mmrDmg", 30),
     threePiece: { stats: [{ stat: "hsd", value: 30 }, { stat: "wh", value: 30 }] },
-    fourPiece: { name: "두통", bonus: { note: "지정사수소총 연속 헤드샷마다 다음 헤드샷 대미지 +80%·방어도·탄창 보충 (DPS 미반영)" } },
+    fourPiece: { name: "두통", bonus: { note: "지정사수소총 연속 헤드샷마다 다음 헤드샷 대미지 +80%·방어도·탄창 보충 (최대 중첩 가정)" } },
     chest: { name: "위풍당당", bonus: { note: "보너스 방어도 50% → 100%" } },
     backpack: { name: "행운아", bonus: { note: "헤드샷을 한 번 놓쳐도 초기화되지 않음" } },
+    scaledStats: () => [{ stat: "hsd", value: 80 }],
   },
   {
     id: "cavalier",
@@ -623,12 +626,12 @@ export const GEAR_SETS: GearSet[] = [
     en: "Concentrated Company",
     twoPiece: s("wd", 10),
     threePiece: s("wh", 30),
-    fourPiece: { name: "동료애", bonus: { note: "징표 대상 처치에 기여한 아군·스킬당 무기 대미지 +4%·치명타 대미지 +3% 중첩 (10중첩 가정, 최대 35)" } },
+    fourPiece: { name: "동료애", bonus: { note: "징표 대상 처치에 기여한 아군·스킬당 무기 대미지 +4%·치명타 대미지 +3% 중첩, 최대 35중첩 (최대 중첩 가정)" } },
     chest: { name: "모두를 위한 하나", bonus: { note: "징표 개수 4 → 8" } },
     backpack: { name: "하나를 위한 모두", bonus: { note: "중첩당 무기 대미지 4% → 7%" } },
     scaledStats: (_hasChest, hasBackpack) => [
-      { stat: "wd", value: 10 * (hasBackpack ? 7 : 4) },
-      { stat: "chd", value: 30 },
+      { stat: "wd", value: 35 * (hasBackpack ? 7 : 4) },
+      { stat: "chd", value: 35 * 3 },
     ],
   },
   {
@@ -672,10 +675,10 @@ export const GEAR_SETS: GearSet[] = [
       name: "도움의 손길",
       bonus: {
         amps: [{ label: "도움의 손길 (징표 대상)", value: 40 }],
-        note: "아군마다 마지막으로 피해를 준 적에게 징표, 징표 대상 피해 40% 증폭. 징표 대상 처치에 기여하면 10초 동안 모든 아군 스킬 등급당 스킬 효율 +10%, 전체 방어도 200% 보너스 방어도, 엄폐 밖 표적 피해 +30% (상시 가정). 60초마다 방어구 키트 지급",
+        note: "아군마다 마지막으로 피해를 준 적에게 징표, 징표 대상 피해 40% 증폭. 징표 대상 처치에 기여하면 10초 동안 모든 아군 스킬 등급당 스킬 효율 +10%, 전체 방어도 200% 보너스 방어도, 비엄폐 대상 대미지 +30% (상시 가정). 60초마다 방어구 키트 지급",
       },
     },
-    chest: { name: "전격전", bonus: { note: "엄폐 밖 표적 피해 보너스 30% → 45%" } },
+    chest: { name: "전격전", bonus: { note: "비엄폐 대상 대미지 보너스 30% → 45%" } },
     backpack: { name: "물 당번", bonus: { note: "방어구 키트 지급 주기 60초 → 30초" } },
     scaledStats: (hasChest) => [{ stat: "dtooc", value: hasChest ? 45 : 30 }],
   },
@@ -720,24 +723,24 @@ export interface Talent {
 /** 브랜드 조끼·배낭에 붙는 탤런트 (조건부 효과는 상시 발동 가정) */
 export const GEAR_TALENTS: Talent[] = [
   { id: "glass-cannon", name: "Glass Cannon", slot: "chest", desc: "모든 피해 증폭 +25%, 받는 피해 +50%", bonus: { amps: [{ label: "글래스 캐논", value: 25 }] } },
-  { id: "obliterate", name: "Obliterate", slot: "chest", desc: "치명타마다 무기 피해 +1%, 최대 25스택", bonus: { stats: [{ stat: "wd", value: 25 }] } },
-  { id: "focus", name: "Focus", slot: "chest", desc: "8배율 이상 조준 시 초당 무기 피해 +5%, 최대 50%", bonus: { stats: [{ stat: "wd", value: 50 }] } },
+  { id: "obliterate", name: "Obliterate", slot: "chest", desc: "치명타마다 종합 무기 대미지 +1%, 최대 20스택", bonus: { stats: [{ stat: "twd", value: 20 }] } },
+  { id: "focus", name: "Focus", slot: "chest", desc: "8배율 이상 조준 시 초당 종합 무기 대미지 +5%, 최대 50%", bonus: { stats: [{ stat: "twd", value: 50 }] } },
   { id: "spotter", name: "Spotter", slot: "chest", desc: "펄스된 적에게 증폭 피해 +15%", bonus: { amps: [{ label: "스포터", value: 15 }] } },
   { id: "intimidate", name: "Intimidate", slot: "chest", desc: "보너스 방어도 상태에서 10m 이내 증폭 피해 +35%", bonus: { amps: [{ label: "인티미데이트", value: 35 }] } },
   { id: "headhunter", name: "Headhunter", slot: "chest", desc: "헤드샷 처치 후 다음 헤드샷에 피해 이전 (단일 표적 DPS 미반영)", bonus: {} },
   { id: "unbreakable", name: "Unbreakable", slot: "chest", desc: "방어도가 깨지면 방어도 즉시 회복 (방어 탤런트)", bonus: {} },
-  { id: "vigilance", name: "Vigilance", slot: "backpack", desc: "무기 피해 +25%, 피해를 받으면 4초간 해제", bonus: { stats: [{ stat: "wd", value: 25 }] } },
-  { id: "composure", name: "Composure", slot: "backpack", desc: "엄폐 중 증폭 피해 +15%", bonus: { amps: [{ label: "컴포저", value: 15 }] } },
-  { id: "companion", name: "Companion", slot: "backpack", desc: "5m 이내 아군·스킬이 있으면 증폭 피해 +15%", bonus: { amps: [{ label: "컴패니언", value: 15 }] } },
-  { id: "wicked", name: "Wicked", slot: "backpack", desc: "상태 이상 적용 시 증폭 피해 +18%", bonus: { amps: [{ label: "위키드", value: 18 }] } },
+  { id: "vigilance", name: "Vigilance", slot: "backpack", desc: "종합 무기 대미지 +25%, 피해를 받으면 4초간 해제", bonus: { stats: [{ stat: "twd", value: 25 }] } },
+  { id: "composure", name: "Composure", slot: "backpack", desc: "엄폐 중 종합 무기 대미지 +15%", bonus: { stats: [{ stat: "twd", value: 15 }] } },
+  { id: "companion", name: "Companion", slot: "backpack", desc: "5m 이내 아군·스킬이 있으면 종합 무기 대미지 +15%", bonus: { stats: [{ stat: "twd", value: 15 }] } },
+  { id: "wicked", name: "Wicked", slot: "backpack", desc: "상태 이상 적용 시 종합 무기 대미지 +18%", bonus: { stats: [{ stat: "twd", value: 18 }] } },
   { id: "bloodsucker", name: "Bloodsucker", slot: "backpack", desc: "처치 시 보너스 방어도 (방어 탤런트)", bonus: {} },
-  { id: "concussion", name: "Concussion", slot: "backpack", desc: "헤드샷 시 1.5초간 무기 피해 +10%", bonus: { stats: [{ stat: "wd", value: 10 }] } },
+  { id: "concussion", name: "Concussion", slot: "backpack", desc: "헤드샷 시 1.5초간 종합 무기 대미지 +10%", bonus: { stats: [{ stat: "twd", value: 10 }] } },
 ];
 
 /** SHD 레벨 최대 보너스 */
 export const SHD_BONUS: StatEffect[] = [
   { stat: "wd", value: 10 },
-  { stat: "hsd", value: 10 },
+  { stat: "hsd", value: 20 },
   { stat: "chc", value: 10 },
   { stat: "chd", value: 20 },
   { stat: "armorPct", value: 10 },
@@ -748,5 +751,5 @@ export const SHD_BONUS: StatEffect[] = [
 
 /** 치명타 확률 상한 */
 export const CHC_CAP = 60;
-/** 치명타 피해 기본값 */
+/** 치명타 데미지 기본값 */
 export const BASE_CHD = 25;

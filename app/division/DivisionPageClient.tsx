@@ -7,8 +7,9 @@ import { GearEditor } from "@/components/division/GearEditor";
 import { LoadoutPanel } from "@/components/division/LoadoutPanel";
 import { PresetPanel } from "@/components/division/PresetPanel";
 import { ResultsPanel, type ResultTab } from "@/components/division/ResultPanel";
+import { SpecializationEditor } from "@/components/division/SpecializationEditor";
 import { WeaponEditor } from "@/components/division/WeaponEditor";
-import { GEAR_SLOTS, type GearSlotId } from "@/data/division-gear";
+import { BASE_CHD, GEAR_SLOTS, type GearSlotId } from "@/data/division-gear";
 import type { BuildPreset } from "@/data/division-presets";
 import { findWeapon } from "@/data/division-weapons";
 import {
@@ -28,11 +29,9 @@ import {
   decodeBuild,
   encodeBuild,
   loadBuildName,
-  loadCompareBuild,
   loadCurrentBuild,
   loadSavedBuilds,
   saveBuildName,
-  saveCompareBuild,
   saveCurrentBuild,
   SHARE_HASH_PREFIX,
   writeSavedBuilds,
@@ -49,15 +48,13 @@ export function DivisionPageClient() {
   const [build, setBuild] = useState<Build>(createEmptyBuild);
   const [name, setName] = useState("내 빌드");
   const [saved, setSaved] = useState<SavedBuild[]>([]);
-  const [compareBuild, setCompareBuild] = useState<Build | null>(null);
   const [loaded, setLoaded] = useState(false);
-  // 빌드 바의 ▲▼ 증감: 마지막 변경 직전의 지속 DPS
-  const [prevDps, setPrevDps] = useState<number | null>(null);
-  const [tab, setTab] = useState<ResultTab>("dps");
+  const [tab, setTab] = useState<ResultTab>("offense");
   const [page, setPage] = useState<"simulator" | "catalog">("simulator");
   const [mobileView, setMobileView] = useState<MobileView>("loadout");
   const [editingSlot, setEditingSlot] = useState<GearSlotId | null>(null);
   const [editingWeapon, setEditingWeapon] = useState<WeaponSlotId | null>(null);
+  const [editingSpec, setEditingSpec] = useState(false);
 
   // 서버 렌더링 결과와 어긋나지 않도록 저장된 빌드는 마운트 뒤에 불러온다. 공유 링크(#b=)가 있으면 그걸 먼저 연다.
   useEffect(() => {
@@ -74,7 +71,6 @@ export function DivisionPageClient() {
       setName(loadBuildName());
     }
     setSaved(loadSavedBuilds());
-    setCompareBuild(loadCompareBuild());
     setLoaded(true);
   }, []);
 
@@ -86,21 +82,12 @@ export function DivisionPageClient() {
 
   const result = useMemo(() => computeBuild(build), [build]);
   const gains = useMemo(() => redAttributeGains(build), [build]);
-  const compare = useMemo(
-    () => (compareBuild ? { build: compareBuild, result: computeBuild(compareBuild) } : null),
-    [compareBuild],
-  );
   const emptySlots = GEAR_SLOTS.filter((slot) => !build.gear[slot.id]).length;
-  const dps = result.damage.sustainedDps;
-  const dpsDelta = prevDps && prevDps > 0 ? (dps / prevDps - 1) * 100 : null;
 
-  /** 빌드를 바꾸면서 직전 DPS를 기억해 둔다 */
   const change = (update: (b: Build) => Build) => {
-    setPrevDps(dps);
     setBuild(update);
   };
   const replace = (next: Build, nextName?: string) => {
-    setPrevDps(null);
     setBuild(next);
     if (nextName !== undefined) setName(nextName);
   };
@@ -136,16 +123,6 @@ export function DivisionPageClient() {
     } catch {
       return false;
     }
-  };
-  const pinCompare = () => {
-    setCompareBuild(build);
-    saveCompareBuild(build);
-    setTab("compare");
-  };
-  const clearCompare = () => {
-    setCompareBuild(null);
-    saveCompareBuild(null);
-    if (tab === "compare") setTab("dps");
   };
 
   // 장비·무기를 바꿨을 때의 DPS 미리보기 (편집 창 목록의 ▲▼ 표시)
@@ -218,12 +195,11 @@ export function DivisionPageClient() {
             }}
             onDelete={(id) => updateSaved(saved.filter((s) => s.id !== id))}
             onShare={share}
-            hasCompare={compareBuild !== null}
-            onPinCompare={pinCompare}
-            onClearCompare={clearCompare}
-            dps={dps}
-            dpsDelta={dpsDelta}
+            maxShotDamage={result.damage.armorHeadshotCrit}
+            totalArmor={result.totalArmor}
             chcRaw={result.chcRaw}
+            chd={BASE_CHD + result.stats.chd}
+            hsd={result.stats.hsd}
           />
 
           <div className="mx-auto grid w-full max-w-6xl flex-1 items-start gap-4 p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
@@ -231,6 +207,7 @@ export function DivisionPageClient() {
               <LoadoutPanel
                 build={build}
                 result={result}
+                onEditSpecialization={() => setEditingSpec(true)}
                 onEditSlot={setEditingSlot}
                 onEditWeapon={setEditingWeapon}
                 onActivateWeapon={(slot) => change((b) => ({ ...b, activeWeapon: slot }))}
@@ -243,10 +220,8 @@ export function DivisionPageClient() {
                 result={result}
                 gains={gains}
                 emptySlots={emptySlots}
-                compare={compare}
                 tab={tab}
                 onTabChange={setTab}
-                onConditionsChange={(conditions) => change((b) => ({ ...b, conditions }))}
               />
               <p className="px-1 text-xs leading-relaxed text-gray-400">
                 브랜드·기어세트·탤런트 수치는 공개 자료와 게임 내 값을 바탕으로 한 근사치예요. 타이틀 업데이트에 따라 실제
@@ -268,7 +243,7 @@ export function DivisionPageClient() {
                   id: "results",
                   label: "결과",
                   active: mobileView === "results" && tab !== "sets",
-                  onClick: () => openResults(tab === "sets" ? "dps" : tab),
+                  onClick: () => openResults(tab === "sets" ? "offense" : tab),
                 },
                 { id: "sets", label: "세트", active: mobileView === "results" && tab === "sets", onClick: () => openResults("sets") },
               ] as const
@@ -296,6 +271,13 @@ export function DivisionPageClient() {
           onClose={() => setEditingSlot(null)}
           previewDps={previewGearDps(editingSlot)}
           equippedSetIds={equippedSetIds(editingSlot)}
+        />
+      )}
+      {editingSpec && (
+        <SpecializationEditor
+          specialization={build.specialization ?? null}
+          onChange={(specialization) => change((b) => ({ ...b, specialization }))}
+          onClose={() => setEditingSpec(false)}
         />
       )}
       {editingWeapon && (

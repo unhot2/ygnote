@@ -9,7 +9,7 @@ import { CoreIcon } from "./CoreIcon";
 export function describeStats(bonus: Bonus) {
   return [
     ...(bonus.stats ?? []).map((e) => formatStat(e.stat, e.value)),
-    ...(bonus.amps ?? []).map((a) => `증폭 피해 +${a.value}%`),
+    ...(bonus.amps ?? []).map((a) => `증폭 데미지 +${a.value}%`),
     ...(bonus.note ? [bonus.note] : []),
   ].join(", ");
 }
@@ -21,11 +21,13 @@ export function describeStats(bonus: Bonus) {
 export function EditorSheet({
   title,
   icon,
+  wide,
   onClose,
   children,
 }: {
   title: string;
   icon: string;
+  wide?: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -47,7 +49,9 @@ export function EditorSheet({
         role="dialog"
         aria-label={`${title} 편집`}
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[80vh] w-full flex-col overflow-hidden rounded-t-2xl bg-[#111a2b] md:max-h-[560px] md:max-w-2xl md:rounded-2xl"
+        className={`flex max-h-[85vh] w-full flex-col overflow-hidden rounded-t-2xl bg-[#111a2b] md:rounded-2xl ${
+          wide ? "md:max-h-[780px] md:max-w-4xl" : "md:max-h-[560px] md:max-w-2xl"
+        }`}
       >
         <div className="flex items-center justify-between border-b px-4 py-3">
           <h2 className="font-semibold text-gray-900">
@@ -118,6 +122,15 @@ export interface Step {
   note?: string;
   /** 프로토타입 토글 (켜면 수치 1.5배). label은 1.5배가 반영된 현재 값 */
   proto?: { on: boolean; toggle: () => void; label?: string };
+  /** 사용자가 직접 수치를 입력할 수 있는 옵션 */
+  customValue?: {
+    value: number | undefined;
+    defaultValue: number;
+    label?: string;
+    unit: string;
+    step?: number;
+    onChange: (next: number | undefined) => void;
+  };
 }
 
 export const NONE: StepOption = { value: null, label: "없음" };
@@ -129,9 +142,33 @@ export const NONE: StepOption = { value: null, label: "없음" };
  */
 export function StepList({ steps, initialChosen, resetKey }: { steps: Step[]; initialChosen: string[]; resetKey: string }) {
   const [state, setState] = useState(() => ({ resetKey, chosen: new Set(initialChosen) }));
-  // 다른 장비를 고르면 접힘 상태를 초기화한다 (렌더 중 상태 조정)
+  const [editingKey, setEditingKey] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
+  // 다른 장비를 고르면 접힘 상태와 수정 입력창을 초기화한다 (렌더 중 상태 조정)
   const chosen = state.resetKey === resetKey ? state.chosen : new Set<string>();
-  if (state.resetKey !== resetKey) setState({ resetKey, chosen });
+  if (state.resetKey !== resetKey) {
+    setState({ resetKey, chosen });
+    if (editingKey !== null) setEditingKey(null);
+  }
+
+  const openEdit = (step: Step) => {
+    if (!step.customValue) return;
+    if (editingKey === step.key) {
+      setEditingKey(null);
+      return;
+    }
+    setDraft(String(step.customValue.value ?? step.customValue.defaultValue));
+    setEditingKey(step.key);
+  };
+
+  const commitEdit = (step: Step) => {
+    if (!step.customValue) return;
+    const parsed = Number(draft);
+    if (Number.isFinite(parsed) && parsed >= 0) {
+      step.customValue.onChange(parsed);
+    }
+    setEditingKey(null);
+  };
 
   const update = (fn: (next: Set<string>) => void) =>
     setState((prev) => {
@@ -154,13 +191,30 @@ export function StepList({ steps, initialChosen, resetKey }: { steps: Step[]; in
                 <span
                   className={`ml-auto truncate text-sm font-medium ${step.proto?.on ? "font-semibold text-purple-400" : "text-amber-800"}`}
                 >
-                  {(step.proto?.on && step.proto.label) || step.locked.label}
+                  {step.customValue?.label || (step.proto?.on && step.proto.label) || step.locked.label}
                 </span>
                 <span className="shrink-0 text-xs" title="고유 효과라 바꿀 수 없어요" aria-label="고정">
                   🔒
                 </span>
+                {step.customValue && (
+                  <EditValueButton active={editingKey === step.key || step.customValue.value !== undefined} onClick={() => openEdit(step)} />
+                )}
                 {step.proto && <ProtoButton proto={step.proto} />}
               </div>
+              {editingKey === step.key && step.customValue && (
+                <CustomValueEditor
+                  draft={draft}
+                  onDraft={setDraft}
+                  unit={step.customValue.unit}
+                  step={step.customValue.step}
+                  hasCustom={step.customValue.value !== undefined}
+                  onApply={() => commitEdit(step)}
+                  onReset={() => {
+                    step.customValue?.onChange(undefined);
+                    setEditingKey(null);
+                  }}
+                />
+              )}
               {step.locked.desc && (
                 <p className="border-t border-amber-200 px-3 py-2 text-xs text-amber-800">{step.locked.desc}</p>
               )}
@@ -186,15 +240,32 @@ export function StepList({ steps, initialChosen, resetKey }: { steps: Step[]; in
                   className={`ml-auto flex min-w-0 items-center gap-1.5 text-sm ${step.proto?.on ? "font-semibold text-purple-400" : "text-gray-900"}`}
                 >
                   {current.core && <CoreIcon kind={current.core.kind} variant={current.core.variant} className="h-4 w-4" />}
-                  <span className="truncate">{(step.proto?.on && step.proto.label) || current.label}</span>
+                  <span className="truncate">{step.customValue?.label || (step.proto?.on && step.proto.label) || current.label}</span>
                 </span>
                 <span className={`text-gray-300 transition-transform ${isOpen ? "rotate-90" : ""}`} aria-hidden>
                   ›
                 </span>
               </button>
+              {step.customValue && (
+                <EditValueButton active={editingKey === step.key || step.customValue.value !== undefined} onClick={() => openEdit(step)} />
+              )}
               {/* 프로토타입 토글: 켜면 이 속성 수치가 1.5배가 된다 */}
               {step.proto && <ProtoButton proto={step.proto} />}
             </div>
+            {editingKey === step.key && step.customValue && (
+              <CustomValueEditor
+                draft={draft}
+                onDraft={setDraft}
+                unit={step.customValue.unit}
+                step={step.customValue.step}
+                hasCustom={step.customValue.value !== undefined}
+                onApply={() => commitEdit(step)}
+                onReset={() => {
+                  step.customValue?.onChange(undefined);
+                  setEditingKey(null);
+                }}
+              />
+            )}
             {isOpen && (
               <div className="grid grid-cols-1 gap-1.5 border-t p-2 sm:grid-cols-2">
                 {step.options.map((option) => {
@@ -242,6 +313,74 @@ function ProtoButton({ proto }: { proto: NonNullable<Step["proto"]> }) {
     >
       프로토
     </button>
+  );
+}
+
+function EditValueButton({ active, onClick }: { active: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      title="직접 수치 입력"
+      className={`shrink-0 rounded-md border px-1.5 py-1 text-[10px] font-semibold transition-colors ${
+        active
+          ? "border-orange-500 bg-orange-500 text-white"
+          : "border-gray-200 text-gray-400 hover:border-orange-400 hover:text-orange-500"
+      }`}
+    >
+      수정
+    </button>
+  );
+}
+
+function CustomValueEditor({
+  draft,
+  onDraft,
+  unit,
+  step,
+  hasCustom,
+  onApply,
+  onReset,
+}: {
+  draft: string;
+  onDraft: (v: string) => void;
+  unit: string;
+  step?: number;
+  hasCustom: boolean;
+  onApply: () => void;
+  onReset: () => void;
+}) {
+  return (
+    <div className="flex items-center gap-2 border-t bg-gray-50 px-3 py-2 text-xs">
+      <span className="shrink-0 text-gray-500">직접 입력</span>
+      <input
+        type="number"
+        value={draft}
+        step={step ?? "any"}
+        min={0}
+        onChange={(e) => onDraft(e.target.value)}
+        onKeyDown={(e) => e.key === "Enter" && onApply()}
+        className="h-7 w-28 rounded border border-gray-300 bg-[#0b111d] px-2 text-xs tabular-nums text-gray-900 focus:border-orange-500 focus:outline-none"
+      />
+      {unit && <span className="text-gray-400">{unit}</span>}
+      <button
+        type="button"
+        onClick={onApply}
+        className="ml-auto rounded bg-orange-500 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-orange-400"
+      >
+        적용
+      </button>
+      {hasCustom && (
+        <button
+          type="button"
+          onClick={onReset}
+          className="rounded border border-gray-300 px-2 py-1 text-[11px] text-gray-500 hover:border-orange-400"
+        >
+          기본값
+        </button>
+      )}
+    </div>
   );
 }
 

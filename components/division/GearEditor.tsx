@@ -8,6 +8,7 @@ import {
   GEAR_SLOTS,
   GEAR_TALENTS,
   MINOR_ATTRIBUTES,
+  STAT_INFO,
   type CoreId,
   type Bonus,
   type GearSlotId,
@@ -28,7 +29,6 @@ import {
   type GearPiece,
 } from "@/lib/division/build";
 import {
-  DeltaText,
   describeStats,
   EditorSheet,
   KindTabs,
@@ -96,7 +96,22 @@ export function GearEditor({
   const setSource = (source: GearPiece["source"] | null) => {
     if (source === null) return onChange(null);
     if (piece?.source === source) return;
-    onChange(applyExoticFixed({ ...emptyGearPiece(source, listFor(source)[0].id), core: piece?.core ?? "red" }));
+    const firstId = listFor(source)[0].id;
+    if (!piece) {
+      onChange(applyExoticFixed(emptyGearPiece(source, firstId)));
+      return;
+    }
+    const count = minorSlotCount(source, firstId);
+    const minors = Array.from({ length: count }, (_, i) => piece.minors[i] ?? null);
+    onChange(
+      applyExoticFixed({
+        ...piece,
+        source,
+        id: firstId,
+        minors,
+        talent: source === "brand" ? piece.talent : null,
+      }),
+    );
   };
 
   const update = (patch: Partial<GearPiece>) => piece && onChange({ ...piece, ...patch });
@@ -157,6 +172,32 @@ export function GearEditor({
     return base && { ...base, label: namedAttrLabel(item, PROTO_MULTIPLIER) };
   };
 
+  const customFor = (key: string, effect: StatEffect | undefined): Step["customValue"] => {
+    if (!piece || !effect) return undefined;
+    const value = piece.customValues?.[key];
+    const unit = STAT_INFO[effect.stat].unit;
+    return {
+      value,
+      defaultValue: effect.value,
+      label: value !== undefined ? formatStat(effect.stat, value) : undefined,
+      unit,
+      step: unit === "%" ? 0.1 : 1000,
+      onChange: (next) => {
+        const customValues = { ...piece.customValues };
+        if (next === undefined) delete customValues[key];
+        else customValues[key] = next;
+        update({ customValues: Object.keys(customValues).length ? customValues : undefined });
+      },
+    };
+  };
+
+  const clearCustom = (key: string) => {
+    if (!piece?.customValues || !(key in piece.customValues)) return undefined;
+    const next = { ...piece.customValues };
+    delete next[key];
+    return Object.keys(next).length ? next : undefined;
+  };
+
   const steps: Step[] = [];
   if (piece) {
     steps.push({
@@ -168,8 +209,12 @@ export function GearEditor({
         label: CORE_ATTRIBUTES[core].label,
         core: { kind: core, variant: "core" },
       })),
-      select: (core) => update({ core: (core ?? "red") as CoreId }),
+      select: (core) => {
+        const nextCore = (core ?? "red") as CoreId;
+        update({ core: nextCore, customValues: nextCore === piece.core ? piece.customValues : clearCustom("core") });
+      },
       proto: protoFor("core", CORE_ATTRIBUTES[piece.core].effect),
+      customValue: customFor("core", CORE_ATTRIBUTES[piece.core].effect),
       // 특급 장비의 고정 코어는 바꿀 수 없다
       locked: exotic && exotic.core !== "any" ? { label: CORE_ATTRIBUTES[piece.core].label } : undefined,
     });
@@ -191,6 +236,7 @@ export function GearEditor({
     if (named && !namedTakesTalent) steps.push(lockedStep("속성 1"));
     const minorOffset = named && !namedTakesTalent ? 1 : 0;
     for (let i = 0; i < minorSlotCount(piece.source, piece.id); i++) {
+      const minorEffect = MINOR_ATTRIBUTES.find((m) => m.id === piece.minors[i])?.effect;
       steps.push({
         key: `minor-${i}`,
         title: `속성 ${i + 1 + minorOffset}`,
@@ -199,22 +245,25 @@ export function GearEditor({
         select: (id) => {
           const minors = [...piece.minors];
           minors[i] = id;
-          update({ minors });
+          update({ minors, customValues: id === piece.minors[i] ? piece.customValues : clearCustom(`minor-${i}`) });
         },
-        proto: protoFor(`minor-${i}`, MINOR_ATTRIBUTES.find((m) => m.id === piece.minors[i])?.effect),
+        proto: protoFor(`minor-${i}`, minorEffect),
+        customValue: customFor(`minor-${i}`, minorEffect),
         locked: exotic && exotic.attrs[i] !== "any"
           ? { label: exotic.attrs[i].startsWith("text:") ? exotic.attrs[i].slice(5) : minorLabel(exotic.attrs[i]) }
           : undefined,
       });
     }
     if (slot.hasMod && (!exotic || exotic.mod)) {
+      const modEffect = MINOR_ATTRIBUTES.find((m) => m.id === piece.mod)?.effect;
       steps.push({
         key: "mod",
         title: "보호장구 개조",
         value: piece.mod,
         options: [NONE, ...MINOR_OPTIONS],
-        select: (mod) => update({ mod }),
-        proto: protoFor("mod", MINOR_ATTRIBUTES.find((m) => m.id === piece.mod)?.effect),
+        select: (mod) => update({ mod, customValues: mod === piece.mod ? piece.customValues : clearCustom("mod") }),
+        proto: protoFor("mod", modEffect),
+        customValue: customFor("mod", modEffect),
       });
     }
     if (slot.hasTalent && piece.source === "brand") {
@@ -268,7 +317,7 @@ export function GearEditor({
           {/* 왼쪽: 브랜드·네임드·세트 한 줄 세로 슬라이드 */}
           <ul className="w-24 shrink-0 overflow-y-auto border-r bg-gray-50 p-1.5 sm:w-28">
             {listed.length === 0 && <li className="p-2 text-[10px] text-gray-400">결과 없음</li>}
-            {listed.map(({ item, delta }) => {
+            {listed.map(({ item }) => {
               const isActive = item.id === piece.id;
               return (
                 <li key={item.id}>
@@ -297,7 +346,6 @@ export function GearEditor({
                     >
                       {item.name}
                     </span>
-                    {!isActive && <DeltaText delta={delta} />}
                   </button>
                 </li>
               );
@@ -355,6 +403,43 @@ export function GearEditor({
             </div>
 
             <StepList steps={steps} initialChosen={initialChosen} resetKey={`${piece.source}:${piece.id}`} />
+
+            <div className="rounded-xl border border-gray-200 p-3">
+              <div className="mb-2 flex items-center justify-between text-xs">
+                <span className="font-medium text-gray-500">심화 (Expertise · 기본 방어도 +1%/등급)</span>
+                <div className="flex items-center gap-1">
+                  {[0, 15, 30].map((lv) => (
+                    <button
+                      key={lv}
+                      type="button"
+                      onClick={() => onChange({ ...piece, expertise: lv })}
+                      className={`rounded border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                        (piece.expertise ?? 0) === lv
+                          ? "border-orange-500 bg-orange-500 text-white"
+                          : "border-gray-200 text-gray-500 hover:border-orange-400"
+                      }`}
+                    >
+                      {lv === 0 ? "0" : `+${lv}%`}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <label className="flex items-center gap-3 text-xs text-gray-500">
+                <span>등급</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={30}
+                  step={1}
+                  value={Math.min(30, Math.max(0, piece.expertise ?? 0))}
+                  onChange={(e) => onChange({ ...piece, expertise: Number(e.target.value) })}
+                  className="flex-1 accent-orange-500"
+                />
+                <b className="w-16 text-right tabular-nums text-gray-900">
+                  {piece.expertise ?? 0} (+{piece.expertise ?? 0}%)
+                </b>
+              </label>
+            </div>
 
             {/* 기어세트 조끼·배낭은 세트 탤런트가 자동으로 붙는다 */}
             {setTalent && (

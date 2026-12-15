@@ -91,7 +91,7 @@ export const STAT_INFO: Record<StatKey, StatInfo> = {
   hazard: { label: "위험 보호", unit: "%", group: "defense" },
   explosiveRes: { label: "폭발 저항", unit: "%", group: "defense" },
   pulseRes: { label: "펄스 저항", unit: "%", group: "defense" },
-  incomingRepairs: { label: "받는 수리량", unit: "%", group: "defense" },
+  incomingRepairs: { label: "받는 치유 효과", unit: "%", group: "defense" },
   skillTier: { label: "스킬 티어", unit: "", group: "skill" },
   skillDmg: { label: "스킬 데미지", unit: "%", group: "skill" },
   skillHaste: { label: "스킬 가속", unit: "%", group: "skill" },

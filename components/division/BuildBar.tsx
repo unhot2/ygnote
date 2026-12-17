@@ -1,9 +1,16 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CHC_CAP } from "@/data/division-gear";
 import type { SavedBuild } from "@/lib/division/storage";
 import { formatNumber } from "./ui";
+
+interface ServerStatusState {
+  status: string;
+  isMaintenance: boolean;
+  isOnline: boolean | null;
+  lastModifiedAt: string | null;
+}
 
 /**
  * 화면 맨 위에 붙는 빌드 바.
@@ -40,7 +47,49 @@ export function BuildBar({
 }) {
   const menuRef = useRef<HTMLDetailsElement>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [serverStatus, setServerStatus] = useState<ServerStatusState | null>(null);
   const chc = Math.min(chcRaw, CHC_CAP);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/division/server-status")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: ServerStatusState | null) => {
+        if (active && data) {
+          setServerStatus(data);
+        }
+      })
+      .catch(() => {
+        // 네트워크 오류 시 확인 불가 상태로 유지
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const isOnline = serverStatus?.isOnline;
+  const statusLabel =
+    serverStatus === null
+      ? "확인중"
+      : isOnline === true
+        ? "정상"
+        : isOnline === false
+          ? serverStatus.isMaintenance
+            ? "점검중"
+            : "장애"
+          : "확인불가";
+  const dotClass =
+    isOnline === true
+      ? "bg-emerald-500"
+      : isOnline === false
+        ? "bg-red-500"
+        : "bg-gray-400";
+  const textClass =
+    isOnline === true
+      ? "text-emerald-500"
+      : isOnline === false
+        ? "text-red-500"
+        : "text-gray-400";
 
   const flash = (text: string) => {
     setNotice(text);
@@ -105,28 +154,48 @@ export function BuildBar({
         <BarButton onClick={async () => flash((await onShare()) ? "링크를 복사했어요" : "복사하지 못했어요")}>공유 링크</BarButton>
         {notice && <span className="text-xs text-orange-600">{notice}</span>}
 
-        <div className="ml-auto flex flex-wrap items-center gap-3 sm:gap-4">
-          <div className="text-right" title={`방어도 표적 헤드샷 치명타 최대 1발 데미지 ${formatNumber(maxShotDamage)}`}>
-            <div className="text-[10px] text-gray-400">최대 1발</div>
-            <b className="text-base tabular-nums leading-none text-orange-600">{formatNumber(maxShotDamage)}</b>
-          </div>
-          <div className="text-right" title={`현재 전체 방어도 ${formatNumber(totalArmor)}`}>
-            <div className="text-[10px] text-gray-400">방어도</div>
-            <b className="text-base tabular-nums leading-none text-sky-400">{formatNumber(totalArmor)}</b>
-          </div>
-          <div className="text-right" title={chcRaw > CHC_CAP ? `상한 ${CHC_CAP}% (실제 합계 ${+chcRaw.toFixed(1)}%)` : undefined}>
-            <div className="text-[10px] text-gray-400">치명타 확률</div>
-            <b className={`text-base tabular-nums leading-none ${chcRaw > CHC_CAP ? "text-amber-500" : "text-gray-900"}`}>
-              {+chc.toFixed(1)}%
-            </b>
-          </div>
-          <div className="text-right">
-            <div className="text-[10px] text-gray-400">치명타 데미지</div>
-            <b className="text-base tabular-nums leading-none text-gray-900">{+chd.toFixed(1)}%</b>
-          </div>
-          <div className="text-right">
-            <div className="text-[10px] text-gray-400">헤드샷 데미지</div>
-            <b className="text-base tabular-nums leading-none text-gray-900">{+hsd.toFixed(1)}%</b>
+        <div className="ml-auto flex flex-col items-end gap-1.5">
+          <a
+            href="https://www.ubisoft.com/ko-kr/help/game/the-division-2"
+            target="_blank"
+            rel="noopener noreferrer"
+            title={
+              serverStatus?.lastModifiedAt
+                ? `PC 서버 상태: ${serverStatus.status} (업데이트: ${new Date(serverStatus.lastModifiedAt).toLocaleString("ko-KR")})`
+                : "유비소프트 디비전2 PC 서버 상태 확인"
+            }
+            className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-2.5 py-0.5 text-[11px] font-medium text-gray-600 transition-colors hover:border-orange-400 hover:text-gray-900"
+          >
+            <span>서버상태</span>
+            <span className={`inline-flex items-center gap-1 font-semibold ${textClass}`}>
+              <span className={`size-2 rounded-full ${dotClass}`} aria-hidden />
+              {statusLabel}
+            </span>
+          </a>
+
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+            <div className="text-right" title={`방어도 표적 헤드샷 치명타 최대 1발 데미지 ${formatNumber(maxShotDamage)}`}>
+              <div className="text-[10px] text-gray-400">최대 1발</div>
+              <b className="text-base tabular-nums leading-none text-orange-600">{formatNumber(maxShotDamage)}</b>
+            </div>
+            <div className="text-right" title={`현재 전체 방어도 ${formatNumber(totalArmor)}`}>
+              <div className="text-[10px] text-gray-400">방어도</div>
+              <b className="text-base tabular-nums leading-none text-sky-400">{formatNumber(totalArmor)}</b>
+            </div>
+            <div className="text-right" title={chcRaw > CHC_CAP ? `상한 ${CHC_CAP}% (실제 합계 ${+chcRaw.toFixed(1)}%)` : undefined}>
+              <div className="text-[10px] text-gray-400">치명타 확률</div>
+              <b className={`text-base tabular-nums leading-none ${chcRaw > CHC_CAP ? "text-amber-500" : "text-gray-900"}`}>
+                {+chc.toFixed(1)}%
+              </b>
+            </div>
+            <div className="text-right">
+              <div className="text-[10px] text-gray-400">치명타 데미지</div>
+              <b className="text-base tabular-nums leading-none text-gray-900">{+chd.toFixed(1)}%</b>
+            </div>
+            <div className="text-right">
+              <div className="text-[10px] text-gray-400">헤드샷 데미지</div>
+              <b className="text-base tabular-nums leading-none text-gray-900">{+hsd.toFixed(1)}%</b>
+            </div>
           </div>
         </div>
       </div>

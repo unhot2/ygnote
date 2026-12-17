@@ -3,7 +3,7 @@ import Link from "next/link";
 import { DivisionPageClient } from "./DivisionPageClient";
 
 export const metadata: Metadata = {
-  title: "디비전 시뮬레이터 | YGNOTE",
+  title: "디비전2 시뮬레이터 | YGNOTE",
 };
 
 export default function DivisionPage() {
@@ -11,7 +11,7 @@ export default function DivisionPage() {
     <main className="division-theme flex min-h-screen flex-col">
       <header className="flex items-center justify-between gap-4 border-b bg-[#0f1726] p-4">
         <h1 className="whitespace-nowrap text-lg font-semibold">
-          디비전 시뮬레이터 <span aria-hidden>🟧</span>
+          디비전2 시뮬레이터 <span aria-hidden>🟧</span>
         </h1>
         <Link
           href="/"

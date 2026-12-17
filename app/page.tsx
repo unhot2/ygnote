@@ -6,7 +6,9 @@ interface ProjectItem {
   title: string;
   emoji: string;
   description: string;
-  accentClass: string;
+  mobileImage: string;
+  mobileRotateClass: string;
+  tapeClass: string;
   desktopPosStyle: React.CSSProperties;
 }
 
@@ -16,7 +18,9 @@ const PROJECTS: ProjectItem[] = [
     title: "고레와스폰사데스",
     emoji: "♨️",
     description: "후쿠오카·유후인 일정 · 지도 · 회화",
-    accentClass: "bg-zinc-900 text-white",
+    mobileImage: "/images/polaroid-japan.jpg",
+    mobileRotateClass: "-rotate-1",
+    tapeClass: "bg-amber-200/80 -rotate-2",
     desktopPosStyle: {
       left: "23.8%",
       top: "15.8%",
@@ -30,7 +34,9 @@ const PROJECTS: ProjectItem[] = [
     title: "디비전 시뮬레이터",
     emoji: "🟧",
     description: "장비·무기·전문화 스탯 시뮬레이션",
-    accentClass: "bg-orange-600 text-white",
+    mobileImage: "/images/polaroid-division.jpg",
+    mobileRotateClass: "rotate-1",
+    tapeClass: "bg-orange-200/80 rotate-2",
     desktopPosStyle: {
       left: "28.2%",
       top: "51.5%",
@@ -44,7 +50,9 @@ const PROJECTS: ProjectItem[] = [
     title: "개발자 노트",
     emoji: "📘",
     description: "Java · React · Infra · CS · AI 정리",
-    accentClass: "bg-slate-900 text-white",
+    mobileImage: "/images/polaroid-dev.jpg",
+    mobileRotateClass: "-rotate-1",
+    tapeClass: "bg-sky-200/80 rotate-1",
     desktopPosStyle: {
       left: "53.6%",
       top: "15.5%",
@@ -58,7 +66,9 @@ const PROJECTS: ProjectItem[] = [
     title: "기프트그라운드",
     emoji: "🎁",
     description: "마감임박·신규 경품 이벤트 모음",
-    accentClass: "bg-[#ff5b4e] text-white",
+    mobileImage: "/images/polaroid-gift.jpg",
+    mobileRotateClass: "rotate-1",
+    tapeClass: "bg-rose-200/80 -rotate-2",
     desktopPosStyle: {
       left: "57.2%",
       top: "51.2%",
@@ -123,41 +133,47 @@ export default function Home() {
         ))}
       </div>
 
-      {/* 모바일(md 미만): 상단 일러스트 배너 + 폴라로이드 스타일 카드 리스트 */}
-      <div className="flex w-full max-w-md flex-col gap-4 md:hidden">
-        <div className="relative aspect-video w-full overflow-hidden rounded-xl shadow-md">
-          <Image
-            src="/images/ygnote-home-book.jpg"
-            alt="YGNOTE 펼쳐진 노트와 프로젝트 폴라로이드"
-            fill
-            sizes="100vw"
-            className="object-cover"
-            priority
-          />
-        </div>
-
-        <div className="grid grid-cols-1 gap-3">
-          {PROJECTS.map((project) => (
-            <Link
-              key={project.href}
-              href={project.href}
-              className="flex items-center justify-between gap-3 rounded-xl border border-[#e3d9ca] bg-[#fcfaf5] p-4 shadow-sm transition-transform active:scale-[0.99]"
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-base font-bold text-[#25211d]">{project.title}</span>
-                  <span aria-hidden>{project.emoji}</span>
-                </div>
-                <p className="mt-1 truncate text-xs text-[#6b6156]">{project.description}</p>
+      {/* 모바일(md 미만): 노트 페이지 위에 세로로 붙은 폴라로이드 사진 4장 */}
+      <div
+        className="flex w-full max-w-sm flex-col gap-7 rounded-2xl border border-[#cfc0ab] bg-[#fcfaf5] px-6 py-8 shadow-[0_18px_40px_-14px_rgba(43,33,24,0.35)] md:hidden"
+        style={{
+          backgroundImage: "radial-gradient(#dfd6c7 0.9px, transparent 0.9px)",
+          backgroundSize: "18px 18px",
+        }}
+      >
+        {PROJECTS.map((project) => (
+          <Link
+            key={project.href}
+            href={project.href}
+            className={`relative block rounded-[3px] bg-white p-3 pb-4 shadow-[0_10px_24px_-6px_rgba(43,33,24,0.28)] transition-transform active:scale-[0.98] ${project.mobileRotateClass}`}
+          >
+            {/* 상단 마스킹 테이프 */}
+            <span
+              aria-hidden
+              className={`absolute -top-2.5 left-1/2 h-5 w-16 -translate-x-1/2 shadow-xs ${project.tapeClass}`}
+            />
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2px] bg-[#efe9df]">
+              <Image
+                src={project.mobileImage}
+                alt={project.title}
+                fill
+                sizes="(max-width: 640px) 85vw, 340px"
+                className="object-cover"
+              />
+            </div>
+            <div className="mt-3 px-0.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-base font-bold tracking-tight text-[#25211d]">
+                  {project.title}
+                </span>
+                <span aria-hidden className="text-base">
+                  {project.emoji}
+                </span>
               </div>
-              <span
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${project.accentClass}`}
-              >
-                열기
-              </span>
-            </Link>
-          ))}
-        </div>
+              <p className="mt-1 text-xs font-medium text-[#6b6156]">{project.description}</p>
+            </div>
+          </Link>
+        ))}
       </div>
     </main>
   );

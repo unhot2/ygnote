@@ -1,12 +1,13 @@
 "use client";
 
-export type JapanTabId = "schedule" | "phrases" | "cautions" | "packing" | "typhoon";
+export type JapanTabId = "schedule" | "phrases" | "cautions" | "packing" | "settlement" | "typhoon";
 
 export const JAPAN_TABS: { id: JapanTabId; label: string; icon: string }[] = [
   { id: "schedule", label: "일정", icon: "🗓️" },
   { id: "phrases", label: "일본어", icon: "💬" },
   { id: "cautions", label: "주의사항", icon: "⚠️" },
   { id: "packing", label: "준비물", icon: "🎒" },
+  { id: "settlement", label: "정산", icon: "💰" },
   { id: "typhoon", label: "실시간 태풍", icon: "🌀" },
 ];
 

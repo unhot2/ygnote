@@ -3,26 +3,26 @@ import type { Article } from "../types";
 /** Java 탭: 핵심 문법, 예외, 자주 쓰는 API */
 export const JAVA_SYNTAX_ARTICLES: Record<string, Article> = {
   "제네릭": {
-    summary: "제네릭은 클래스나 메서드가 다룰 타입을 나중에 정하게 해 주는 문법이다. List<String>처럼 쓰면 컴파일러가 타입을 검사해 주어 형변환과 ClassCastException이 사라진다.",
+    summary: "제네릭은 클래스나 메서드가 어떤 종류의 데이터를 다룰지 나중에 정하도록 빈 칸(<T>)을 뚫어 두는 문법이다. List<String>처럼 타입을 적어 두면 엉뚱한 값이 들어갈 때 실행하기 전에 컴퓨터가 바로 막아 준다.",
     level: "중급",
     tags: ["문법", "타입"],
     updated: "2026-12-10",
     analogy:
-      "라벨을 붙인 보관함이다. 라벨 없는 상자(raw List)에는 아무거나 들어가서 꺼낼 때마다 \"이게 뭐였지?\" 확인해야 한다. \"양말 전용(List<Sock>)\" 라벨을 붙이면 넣을 때부터 검사되고, 꺼낼 때 확인할 필요가 없다.",
-    why: "컬렉션, Optional, ResponseEntity<T>, Repository<T, ID>까지 Java와 Spring API 대부분이 제네릭이다. 와일드카드(? extends, ? super)를 이해해야 유연한 API를 만들고 라이브러리 시그니처를 읽을 수 있다.",
+      "이름표를 붙인 반찬통이다. 이름표 없는 상자(raw List)에는 김치든 사탕이든 아무거나 들어가서 꺼낼 때마다 \"이게 뭐였지?\" 하고 확인해야 하고 잘못 꺼내면 탈이 난다. 하지만 \"양말 전용(List<Sock>)\" 이름표를 붙이면 넣을 때부터 양말이 아닌 건 못 들어가고, 꺼낼 때도 당연히 양말이라고 확신할 수 있다.",
+    why: "이름표를 안 붙이고 이것저것 섞어 담으면, 당장은 코드가 저장되지만 프로그램을 실행해서 꺼내는 순간 \"글자인 줄 알았는데 숫자네?\" 하고 에러(ClassCastException)가 나며 멈춘다. 또한 자바와 스프링의 기본 도구들(List, Optional, ResponseEntity<T> 등)이 거의 다 이 제네릭 문법을 쓰고 있어서, 원리를 알아야 라이브러리 설명서를 읽고 쓸 수 있다.",
     flow: [
-      { title: "타입 매개변수 선언", desc: "class Box<T>처럼 타입 자리를 T로 비워 둔다." },
-      { title: "사용 시 타입 지정", desc: "Box<String>으로 쓰면 T가 String이 된다." },
-      { title: "컴파일 검사", desc: "box.put(123)처럼 다른 타입을 넣으면 컴파일 오류가 난다." },
-      { title: "타입 소거", desc: "컴파일 후에는 타입 정보가 지워지고(T → Object) 필요한 곳에 형변환이 자동으로 들어간다." },
+      { title: "빈 칸 만들어 두기", desc: "class Box<T>처럼 아직 정해지지 않은 타입 자리를 T라는 빈 칸으로 비워 둔다." },
+      { title: "진짜 타입 채워 넣기", desc: "실제로 쓸 때 Box<String>이라고 적으면 그 순간 T가 String(글자)으로 정해진다." },
+      { title: "컴파일러가 미리 검사", desc: "글자 전용 상자에 숫자(123)를 넣으려고 하면 실행도 하기 전에 빨간 줄(컴파일 오류)로 막아 준다." },
+      { title: "실행 시에는 이름표 떼기", desc: "검사가 끝나고 프로그램이 실행될 때는 타입 이름표를 지우고(타입 소거) 필요한 곳에 자동으로 변환 코드를 넣어 준다." },
     ],
     flowNote:
-      "타입 소거 때문에 실행 중에는 List<String>과 List<Integer>를 구분할 수 없다. 그래서 new T()나 instanceof List<String>은 쓸 수 없다.",
+      "실행할 때는 <> 안의 타입 정보가 지워지기 때문에, 프로그램이 돌아가는 중에는 List<String>과 List<Integer>를 구분하지 못한다. 그래서 코드 안에서 new T()처럼 빈 칸으로 새 객체를 만들거나 instanceof List<String>처럼 검사하는 건 불가능하다.",
     concepts: [
-      { term: "타입 매개변수", desc: "T(Type), E(Element), K/V(Key/Value) 같은 관례적 이름을 쓴다." },
-      { term: "제네릭 메서드", desc: "<T> T first(List<T> list)처럼 메서드 단위로 타입 매개변수를 선언한다." },
-      { term: "한정 타입", desc: "<T extends Number>는 Number와 그 하위 타입만 허용한다." },
-      { term: "와일드카드", desc: "? extends T는 꺼내기 전용(Producer), ? super T는 넣기 전용(Consumer). PECS 규칙." },
+      { term: "타입 매개변수", desc: "아직 정해지지 않은 타입을 대신 적는 기호다. 보통 T(Type, 타입), E(Element, 요소), K/V(Key/Value, 키와 값)처럼 알파벳 한 글자로 약속해서 쓴다." },
+      { term: "제네릭 메서드", desc: "<T> T first(List<T> list)처럼 클래스 전체가 아니라 특정 메서드 하나에만 빈 칸(타입 매개변수)을 만들어 쓰는 방식이다." },
+      { term: "한정 타입", desc: "<T extends Number>처럼 아무 타입이나 다 받지는 않고 '숫자(Number) 종류만 들어올 수 있어'라고 범위를 제한하는 문법이다." },
+      { term: "와일드카드", desc: "? extends T는 값을 꺼내 읽기만 할 때(Producer, 생산자), ? super T는 값을 집어넣기만 할 때(Consumer, 소비자) 쓴다. 앞 글자를 따 PECS(Producer Extends, Consumer Super) 규칙이라고 부른다." },
     ],
     code: [
       {
@@ -52,44 +52,44 @@ String s = (String) raw.get(1);   // ClassCastException (실행 중에야 발견
       },
     ],
     points: [
-      "raw 타입(List)은 쓰지 않는다. 컴파일러 경고를 무시하지 않는다.",
-      "List<Object>에 List<String>을 넣을 수 없다(제네릭은 불공변). 여러 하위 타입을 받으려면 List<? extends Object>나 List<?>를 쓴다.",
-      "반환 타입에는 와일드카드를 쓰지 않는다. 쓰는 쪽이 불편해진다.",
+      "<> 없이 List처럼 그냥 쓰는 방식(raw 타입)은 타입 검사를 아예 꺼 버리는 셈이니 쓰지 않는다. 컴파일러 경고도 무시하지 않는다.",
+      "Object가 모든 타입의 부모라고 해서 List<Object> 자리에 List<String>을 넘길 수는 없다(상속 관계가 이어지지 않는 불공변). 여러 종류의 리스트를 받고 싶다면 List<? extends Object>나 List<?>를 쓴다.",
+      "메서드의 반환 타입(돌려주는 값)에는 ? 같은 와일드카드를 쓰지 않는 편이 좋다. 받아서 쓰는 쪽의 코드가 불필요하게 복잡해진다.",
     ],
     qa: [
       {
         q: "제네릭을 쓰는 이유는?",
-        a: "컴파일 시점에 타입을 검사해 잘못된 타입이 들어가는 것을 막고, 꺼낼 때 형변환이 필요 없게 하며, 여러 타입에 재사용 가능한 코드를 만들 수 있기 때문입니다.",
+        a: "실행하기 전에 잘못된 종류의 데이터가 들어가는 걸 컴파일러가 미리 막아 주기 때문입니다. 매번 값을 꺼낼 때마다 직접 타입을 바꿀(형변환) 필요가 없어지고, 한 번 만든 클래스나 메서드를 여러 타입에 맞춰 안전하게 재사용할 수 있습니다.",
       },
       {
         q: "타입 소거란?",
-        a: "제네릭 타입 정보가 컴파일 후 바이트코드에서 지워지는 것입니다. 하위 호환을 위해 도입됐고, 그래서 실행 중에는 List<String>과 List<Integer>가 같은 List로 취급됩니다.",
+        a: "우리가 코드에 적어 둔 <String> 같은 타입 정보가 컴파일(기계어 번역) 과정에서 지워지는 현상입니다. 예전 자바 코드와 호환되게 만들려고 도입한 규칙이라, 프로그램이 실행 중일 때는 List<String>과 List<Integer>가 똑같은 List로 취급됩니다.",
       },
     ],
     related: ["List·Set·Map 비교", "래퍼 클래스와 오토박싱", "Optional"],
   },
 
   "enum": {
-    summary: "enum은 정해진 값의 목록(상태, 등급, 타입)을 타입으로 만든 것이다. 문자열이나 숫자 상수보다 안전하고, 값마다 필드와 메서드를 가질 수 있다.",
+    summary: "enum(열거형)은 주문 상태나 회원 등급처럼 '정해진 몇 가지 선택지'를 하나의 타입으로 묶어 두는 문법이다. 단순 글자나 숫자 대신 정해진 목록만 고르게 해서 오타 버그를 막아 주고, 값마다 정보와 기능도 붙일 수 있다.",
     level: "기초",
     tags: ["문법", "설계"],
     updated: "2026-12-10",
     analogy:
-      "식당 메뉴판이다. 메뉴판에 없는 음식(\"PAIDD\" 같은 오타)은 주문할 수 없고, 메뉴마다 가격과 설명(필드)이 붙어 있다.",
-    why: "주문 상태를 \"PAID\", \"paid\", \"Paid\" 같은 문자열로 다루면 오타 하나로 버그가 난다. enum을 쓰면 컴파일러가 잘못된 값을 막고, 상태별 로직을 enum 안에 모아 if-else를 줄일 수 있다.",
+      "식당 메뉴판이다. 메뉴판에 없는 \"PAIDD\" 같은 오타 음식은 아예 주문조차 할 수 없고, 각 메뉴 옆에는 가격이나 설명 같은 추가 정보(필드)까지 깔끔하게 붙어 있다.",
+    why: "주문 상태를 \"PAID\", \"paid\", \"Paid\"처럼 단순한 글자로 관리하면 개발자가 오타를 내도 프로그램이 그대로 실행돼 버려 나중에 큰 버그가 터진다. enum을 쓰면 목록에 없는 값을 적는 순간 컴파일러가 바로 잡아 주고, 상태별 규칙도 한곳에 모아 if-else 도배를 줄일 수 있다.",
     flow: [
-      { title: "값 정의", desc: "enum OrderStatus { CREATED, PAID, SHIPPED, CANCELED }." },
-      { title: "필드·메서드 추가", desc: "각 값에 한글 이름, 다음 상태로 갈 수 있는지 같은 정보를 붙인다." },
-      { title: "switch로 분기", desc: "switch 식에서 모든 값을 다루지 않으면 컴파일러가 알려 준다." },
-      { title: "저장", desc: "DB에는 이름(@Enumerated(EnumType.STRING))으로 저장한다." },
+      { title: "선택지 정하기", desc: "enum OrderStatus { CREATED, PAID, SHIPPED, CANCELED }처럼 허용할 값들을 나열한다." },
+      { title: "정보와 규칙 붙이기", desc: "각 선택지마다 한글 이름이나 '취소 가능한지' 같은 기능을 함께 넣어 둔다." },
+      { title: "switch로 빠짐없이 처리", desc: "switch 문으로 상태별 동작을 나눌 때 하나라도 빼먹으면 컴파일러가 바로 알려 준다." },
+      { title: "DB(데이터베이스)에 글자로 저장", desc: "데이터베이스에 저장할 때는 순서 번호가 아니라 이름 그대로(@Enumerated(EnumType.STRING)) 저장한다." },
     ],
     flowNote:
-      "JPA에서 EnumType.ORDINAL(순서 번호)로 저장하면 중간에 값을 추가할 때 기존 데이터의 의미가 바뀐다. 반드시 STRING으로 저장한다.",
+      "JPA(자바 데이터베이스 매핑 도구)에서 기본값인 순서 번호 방식(EnumType.ORDINAL)으로 저장하면, 나중에 선택지 중간에 새 항목을 끼워 넣었을 때 기존 데이터의 번호 의미가 몽땅 어긋난다. 반드시 글자 이름 방식(STRING)으로 저장해야 한다.",
     concepts: [
-      { term: "enum 상수", desc: "각 값은 해당 enum 타입의 싱글톤 객체다. ==로 비교해도 안전하다." },
-      { term: "values() / valueOf()", desc: "모든 값 배열, 이름으로 값 찾기(없으면 IllegalArgumentException)." },
-      { term: "EnumMap / EnumSet", desc: "enum을 키로 쓰는 전용 컬렉션. 내부가 배열·비트라 매우 빠르다." },
-      { term: "상수별 메서드 구현", desc: "값마다 메서드를 다르게 구현해 전략 패턴처럼 쓸 수 있다." },
+      { term: "enum 상수", desc: "목록에 적은 각각의 값이다. 프로그램 전체에서 딱 하나씩만 만들어지므로(싱글톤) equals 대신 ==로 비교해도 안전하다." },
+      { term: "values() / valueOf()", desc: "values()는 목록 전체를 배열로 가져오고, valueOf()는 글자 이름으로 해당 값을 찾아 준다(없는 이름을 찾으면 IllegalArgumentException 오류가 난다)." },
+      { term: "EnumMap / EnumSet", desc: "enum을 키(Key)나 묶음으로 쓸 때 사용하는 전용 컬렉션이다. 내부가 단순한 배열·비트 구조라 일반 Map·Set보다 훨씬 빠르다." },
+      { term: "상수별 메서드 구현", desc: "더하기, 빼기처럼 선택지마다 해야 할 계산이 다를 때 각 값 안에 전용 메서드를 다르게 구현해 둘 수 있다." },
     ],
     code: [
       {
@@ -125,41 +125,41 @@ System.out.println(OrderStatus.valueOf("PAID").label());   // 결제 완료`,
       },
     ],
     points: [
-      "상태, 타입, 등급처럼 값이 정해진 것은 문자열 대신 enum으로 만든다.",
-      "JPA는 @Enumerated(EnumType.STRING)을 쓴다. ORDINAL은 순서 변경에 취약하다.",
-      "외부 입력을 valueOf로 바꿀 때는 없는 값이면 예외가 나므로 검증하거나 Arrays.stream(values())로 찾는다.",
+      "상태, 등급, 카테고리처럼 선택지가 정해져 있다면 일반 문자열 대신 enum으로 만든다.",
+      "DB(데이터베이스) 저장 시 @Enumerated(EnumType.STRING)을 꼭 붙인다. 순서 번호(ORDINAL)로 저장하면 항목 추가나 순서 변경 때 데이터가 꼬인다.",
+      "외부에서 들어온 글자를 valueOf()로 바꿀 때는 목록에 없는 값이 들어오면 에러가 나므로 미리 검사하거나 Arrays.stream(values())로 안전하게 찾는다.",
     ],
     qa: [
       {
         q: "enum을 상수(static final) 대신 쓰는 이유는?",
-        a: "enum은 타입이라 잘못된 값을 컴파일 시점에 막고, 값마다 필드와 메서드를 가질 수 있으며, switch에서 누락을 검사할 수 있습니다. 싱글톤이 보장되어 ==로 비교해도 안전합니다.",
+        a: "단순한 숫자나 글자 상수는 엉뚱한 값이 들어와도 막을 수 없지만, enum은 아예 하나의 타입이라 목록에 없는 값을 쓰면 실행 전에 걸러집니다. 또한 각 값마다 이름이나 계산 로직을 붙일 수 있고, switch 문에서 빠뜨린 상태가 없는지도 확인해 주며 ==로 비교해도 안전합니다.",
       },
     ],
     related: ["연산자와 제어문", "record와 sealed", "static과 final"],
   },
 
   "람다와 함수형 인터페이스": {
-    summary: "람다는 이름 없는 함수를 짧게 쓰는 문법((a, b) -> a + b)이고, 함수형 인터페이스는 추상 메서드가 하나뿐인 인터페이스다. 람다는 이 인터페이스의 구현으로 취급된다.",
+    summary: "람다는 이름 없는 짧은 함수를 (a, b) -> a + b처럼 한 줄로 적어 넘기는 문법이고, 함수형 인터페이스는 해야 할 메서드(일)가 딱 하나만 들어 있는 약속 틀이다. 람다는 이 약속 틀을 가장 간편하게 채우는 방법이다.",
     level: "중급",
     tags: ["문법", "함수형"],
     updated: "2026-12-10",
     analogy:
-      "택시 기사에게 길 안내를 쪽지로 건네는 것과 같다. 예전에는 \"안내원\"이라는 사람(익명 클래스)을 통째로 보내야 했지만, 이제는 \"여기서 좌회전\"이라는 쪽지(람다)만 건네면 된다.",
-    why: "스트림, Optional, CompletableFuture, Spring의 콜백 API가 모두 람다를 받는다. 어떤 함수형 인터페이스가 어떤 모양인지 알면 API 시그니처를 바로 읽을 수 있다.",
+      "택시 기사님께 길 안내를 적어서 건네는 작은 메모지다. 예전에는 길을 알려주려고 \"안내원(익명 클래스)\"을 아예 한 사람 통째로 태워 보내야 했다면, 이제는 \"여기서 좌회전\"이라고 적힌 메모지(람다) 한 장만 건네면 된다.",
+    why: "자바의 리스트 필터링(스트림), Optional, 비동기 작업, 스프링의 여러 기능들이 전부 \"이럴 때 어떤 일을 할지 동작을 넘겨줘\"라는 구조로 되어 있다. 어떤 모양의 함수 틀이 있는지 알면 라이브러리 설명서와 코드를 바로 읽고 원하는 동작을 끼워 넣을 수 있다.",
     flow: [
-      { title: "인터페이스", desc: "추상 메서드가 하나인 인터페이스(예: Comparator의 compare)." },
-      { title: "람다 작성", desc: "(a, b) -> a.age() - b.age()로 그 메서드의 구현만 적는다." },
-      { title: "타입 추론", desc: "컴파일러가 대입되는 자리의 타입을 보고 매개변수 타입을 추론한다." },
-      { title: "실행", desc: "그 인터페이스의 메서드가 호출될 때 람다 본문이 실행된다." },
+      { title: "메서드 1개짜리 틀 확인", desc: "해야 할 일이 딱 하나만 정의된 인터페이스(예: 두 값을 비교하는 Comparator)를 준비한다." },
+      { title: "람다로 내용만 적기", desc: "(a, b) -> a.age() - b.age()처럼 껍데기는 생략하고 실제 동작 코드만 짧게 적는다." },
+      { title: "알아서 타입 맞추기", desc: "컴파일러가 이 람다가 어디에 들어가는지 보고 매개변수 타입을 자동으로 추론한다." },
+      { title: "필요한 순간에 실행", desc: "그 인터페이스의 메서드가 호출되는 시점에 람다 안의 코드가 실제로 실행된다." },
     ],
     flowNote:
-      "람다 안에서 바깥 지역 변수는 읽을 수만 있다(effectively final). 값을 바꾸려 하면 컴파일 오류가 난다. 여러 스레드에서 실행될 수 있기 때문이다.",
+      "람다 바깥에 있는 지역 변수는 람다 안에서 읽기만 할 수 있고 값을 바꿀 수는 없다(사실상 final 상태). 람다는 나중에 실행되거나 여러 스레드(작업 흐름)에서 동시에 돌 수 있어서, 바깥 변수가 마음대로 바뀌면 값이 꼬이기 때문이다.",
     concepts: [
-      { term: "Function<T, R>", desc: "T를 받아 R을 돌려준다. map에 쓴다." },
-      { term: "Predicate<T>", desc: "T를 받아 boolean을 돌려준다. filter에 쓴다." },
-      { term: "Consumer<T> / Supplier<T>", desc: "받기만 하고 반환 없음(forEach) / 받지 않고 값만 공급(orElseGet)." },
-      { term: "메서드 참조", desc: "User::getName처럼 이미 있는 메서드를 람다 대신 쓰는 문법." },
-      { term: "@FunctionalInterface", desc: "추상 메서드가 하나인지 컴파일러가 검사하게 하는 표시." },
+      { term: "Function<T, R>", desc: "재료 T를 받아서 결과 R로 바꿔 돌려주는 함수다. 값을 변환하는 map 등에 쓴다." },
+      { term: "Predicate<T>", desc: "재료 T를 받아서 참/거짓(boolean)을 판별해 주는 함수다. 조건을 거르는 filter 등에 쓴다." },
+      { term: "Consumer<T> / Supplier<T>", desc: "Consumer는 값을 받아서 소비만 하고 돌려주지 않는다(forEach). Supplier는 받는 것 없이 새 값을 만들어 공급만 한다(orElseGet)." },
+      { term: "메서드 참조", desc: "User::getName처럼 이미 만들어져 있는 메서드를 이름만 가리켜서 람다보다 더 짧게 넘기는 문법이다." },
+      { term: "@FunctionalInterface", desc: "이 인터페이스는 메서드가 딱 하나뿐인 함수형 인터페이스라고 표시해서, 실수로 메서드를 하나 더 추가하면 컴파일러가 막아 주게 한다." },
     ],
     code: [
       {
@@ -199,44 +199,44 @@ long adults = users.stream().filter(isAdult).count();  // ✅`,
       },
     ],
     points: [
-      "람다가 3줄을 넘어가면 메서드로 빼고 메서드 참조로 넘기는 편이 읽기 쉽다.",
-      "새 함수형 인터페이스를 만들기 전에 java.util.function의 표준 인터페이스로 충분한지 먼저 본다.",
-      "람다 안에서 checked 예외를 던질 수 없다. 감싸서 런타임 예외로 바꾸거나 위 예시처럼 throws가 있는 인터페이스를 정의한다.",
+      "람다 안의 코드가 3줄을 넘어 복잡해지면 별도 메서드로 빼내고 클래스::메서드 형태(메서드 참조)로 넘기는 편이 훨씬 읽기 쉽다.",
+      "새로운 함수형 인터페이스를 직접 만들기 전에, 자바가 기본으로 제공하는 java.util.function 패키지의 표준 인터페이스로 충분한지 먼저 본다.",
+      "기본 람다 안에서는 처리를 강제하는 예외(checked 예외)를 그대로 던질 수 없다. 감싸서 런타임 예외로 바꾸거나 위 예시처럼 throws가 붙은 전용 인터페이스를 정의해 쓴다.",
     ],
     qa: [
       {
         q: "함수형 인터페이스란?",
-        a: "추상 메서드가 딱 하나인 인터페이스입니다. 람다식이나 메서드 참조로 구현할 수 있고, Function, Predicate, Consumer, Supplier 같은 표준 인터페이스가 java.util.function 패키지에 있습니다.",
+        a: "구현해야 할 추상 메서드가 딱 하나만 들어 있는 인터페이스입니다. 할 일이 하나뿐이라 굳이 클래스 이름을 붙이지 않고 람다식이나 메서드 참조로 바로 구현해 넘길 수 있으며, Function, Predicate, Consumer, Supplier 같은 표준 틀이 java.util.function 패키지에 준비되어 있습니다.",
       },
       {
         q: "람다에서 지역 변수를 변경할 수 없는 이유는?",
-        a: "람다는 지역 변수의 값을 복사해서 캡처하며, 다른 스레드에서 나중에 실행될 수 있습니다. 원본 변수가 바뀌면 값이 어긋나거나 동시성 문제가 생기므로 사실상 final인 변수만 쓸 수 있게 제한합니다.",
+        a: "람다는 바깥 지역 변수를 그대로 쓰는 게 아니라 값을 복사해서 들고 있다가, 나중에 다른 스레드(작업 흐름)에서도 실행될 수 있습니다. 원본 변수가 마음대로 바뀌면 복사된 값과 어긋나거나 동시 실행 오류가 나기 때문에 값이 바뀌지 않는(사실상 final) 변수만 쓰도록 제한합니다.",
       },
     ],
     related: ["중간·최종 연산", "Optional", "Comparable과 Comparator"],
   },
 
   "Optional": {
-    summary: "Optional은 \"값이 없을 수도 있음\"을 타입으로 표현하는 컨테이너다. 메서드 반환 타입에 써서 호출한 쪽이 null 처리를 잊지 않게 한다.",
+    summary: "Optional은 \"값이 있을 수도 있고 비어 있을 수도 있다\"는 사실을 아예 상자 타입으로 표현해 주는 도구다. 메서드가 결과 대신 이 상자를 돌려주면, 받는 쪽에서 값이 없는 경우(null)를 깜빡하지 않고 안전하게 처리하게 된다.",
     level: "기초",
     tags: ["문법", "null 안전"],
     updated: "2026-12-10",
     analogy:
-      "선물 상자다. 열어 보기 전까지 안에 선물이 있는지 모르지만, 적어도 \"상자\"라는 걸 알기 때문에 \"비었으면 이걸로 대신하자\"를 미리 정할 수 있다. null은 상자 자체가 없는 상태라, 열려고 손을 뻗으면 넘어진다(NPE).",
-    why: "NullPointerException은 Java에서 가장 흔한 예외다. findById처럼 결과가 없을 수 있는 메서드가 Optional을 돌려주면, 호출한 쪽이 \"없을 때\"를 반드시 생각하게 된다. Spring Data JPA의 findById도 Optional을 반환한다.",
+      "선물 상자다. 열어 보기 전까지 안에 선물이 있는지 비었는지 모르지만, 적어도 \"상자\"를 손에 쥐고 있기 때문에 \"비어 있으면 이 기본 선물을 쓰자\"라고 미리 안전하게 대처할 수 있다. 반대로 null은 상자 자체가 허공에 없는 상태라, 무작정 손을 뻗어 열려다가 헛디뎌 넘어지는 것(NullPointerException)과 같다.",
+    why: "자바에서 가장 흔하게 프로그램을 멈추게 만드는 에러가 바로 null을 확인하지 않고 메서드를 부를 때 나는 NullPointerException(NPE)이다. 회원 조회(findById)처럼 결과가 없을 수도 있는 메서드가 Optional을 돌려주면, 호출하는 개발자가 \"없을 때는 어떻게 하지?\"를 반드시 생각하고 처리하게 만든다.",
     flow: [
-      { title: "생성", desc: "Optional.of(값), Optional.ofNullable(null일 수 있는 값), Optional.empty()." },
-      { title: "변환", desc: "map, filter, flatMap으로 값이 있을 때만 변환한다. 없으면 그대로 빈 상태가 전달된다." },
-      { title: "꺼내기", desc: "orElse(기본값), orElseGet(지연 생성), orElseThrow(예외)로 마지막에 꺼낸다." },
-      { title: "처리", desc: "ifPresent, ifPresentOrElse로 값이 있을 때 동작을 실행한다." },
+      { title: "상자에 담기", desc: "값이 확실히 있으면 Optional.of(값), null일 수도 있으면 Optional.ofNullable(값), 아예 비었으면 Optional.empty()로 만든다." },
+      { title: "값 다듬기", desc: "map, filter, flatMap으로 상자 안의 값이 있을 때만 다른 모양으로 바꾼다. 상자가 비어 있으면 아무 일도 하지 않고 빈 상자 그대로 넘어간다." },
+      { title: "안전하게 꺼내기", desc: "마지막에 orElse(기본값), orElseGet(없을 때만 실행해 만든 값), orElseThrow(없으면 예외 발생)로 실제 값을 꺼낸다." },
+      { title: "있을 때만 실행하기", desc: "값을 꺼내는 대신 ifPresent, ifPresentOrElse로 값이 있을 때 할 동작만 지정할 수도 있다." },
     ],
     flowNote:
-      "orElse(createDefault())는 값이 있어도 createDefault()를 항상 실행한다. 비용이 큰 기본값은 orElseGet(() -> createDefault())로 쓴다.",
+      "orElse(createDefault())처럼 쓰면 상자 안에 값이 이미 들어 있어도 createDefault() 메서드가 무조건 한 번 실행된다. 데이터베이스 조회나 새 객체 생성처럼 비용이 드는 기본값은 반드시 값이 없을 때만 실행되는 orElseGet(() -> createDefault()) 형태로 써야 한다.",
     concepts: [
-      { term: "Optional.of vs ofNullable", desc: "of는 null을 넣으면 즉시 NPE, ofNullable은 null이면 empty가 된다." },
-      { term: "orElseThrow", desc: "값이 없으면 예외. 서비스 계층에서 \"없으면 404\"를 표현할 때 가장 많이 쓴다." },
-      { term: "map / flatMap", desc: "값을 변환. 변환 결과가 Optional이면 flatMap으로 중첩을 푼다." },
-      { term: "get()", desc: "값이 없으면 NoSuchElementException. isPresent 확인 없이 쓰면 null 체크를 안 한 것과 같다." },
+      { term: "Optional.of vs ofNullable", desc: "of()는 null을 넣으면 그 즉시 에러(NPE)가 나고, ofNullable()은 null이 들어오면 알아서 빈 상자(empty)로 만들어 준다." },
+      { term: "orElseThrow", desc: "상자가 비어 있으면 지정한 예외(에러)를 던진다. 서비스 코드에서 \"해당 회원이 없으면 404 에러\"를 표현할 때 가장 많이 쓴다." },
+      { term: "map / flatMap", desc: "상자 안의 값을 꺼내지 않고 변환한다. 변환한 결과 자체가 또 Optional 상자라면 flatMap을 써서 상자가 두 겹으로 겹치지 않게 풀어 준다." },
+      { term: "get()", desc: "확인 없이 무작정 상자에서 값을 꺼내는 메서드다. 비어 있으면 에러(NoSuchElementException)가 나므로 null 체크 없이 막 쓰는 것과 다를 바 없다." },
     ],
     code: [
       {
@@ -268,40 +268,40 @@ repo.findByEmail(email).orElseGet(this::createGuest); // 없을 때만 실행`,
       },
     ],
     points: [
-      "Optional은 반환 타입에만 쓴다. 필드, 매개변수, 컬렉션 요소로 쓰지 않는다.",
-      "컬렉션을 반환하는 메서드는 Optional<List> 대신 빈 리스트를 반환한다.",
-      "get()과 isPresent() 조합 대신 map, orElseThrow, ifPresent를 쓴다.",
+      "Optional은 오직 메서드의 반환 타입(돌려주는 결과)에만 쓴다. 클래스의 필드, 메서드 매개변수, 리스트 요소로는 쓰지 않는다.",
+      "여러 개를 담은 컬렉션(List 등)을 돌려주는 메서드는 Optional<List>로 감쌀 필요 없이 그냥 빈 리스트를 돌려주면 된다.",
+      "isPresent()로 확인하고 get()으로 꺼내는 건 옛날 null 체크와 다를 바 없다. map, orElseThrow, ifPresent를 조합해 깔끔하게 처리한다.",
     ],
     qa: [
       {
         q: "Optional을 올바르게 쓰는 방법은?",
-        a: "결과가 없을 수 있는 메서드의 반환 타입으로만 쓰고, 꺼낼 때는 get 대신 orElse, orElseGet, orElseThrow를 씁니다. 필드나 매개변수, 컬렉션에는 쓰지 않으며, 컬렉션은 빈 컬렉션을 반환합니다.",
+        a: "조회 결과가 없을 수도 있는 메서드의 반환 타입으로만 사용하고, 값을 꺼낼 때는 get() 대신 orElse, orElseGet, orElseThrow를 씁니다. 클래스 필드나 매개변수, 컬렉션 안에는 쓰지 않으며, 목록을 반환할 때는 Optional 대신 빈 리스트를 돌려주는 것이 정석입니다.",
       },
     ],
     related: ["람다와 함수형 인터페이스", "기본형 vs 참조형", "제네릭"],
   },
 
   "record와 sealed": {
-    summary: "record는 데이터를 담는 불변 클래스를 한 줄로 만드는 문법이고, sealed는 상속할 수 있는 클래스를 지정한 목록으로 제한하는 문법이다. 둘을 함께 쓰면 패턴 매칭으로 안전하게 분기할 수 있다.",
+    summary: "record는 데이터를 담는 불변 클래스를 단 한 줄로 만들어 주는 문법이고, sealed는 특정 클래스를 상속받을 수 있는 자식 목록을 딱 정해 두는 문법이다. 둘을 함께 쓰면 정해진 경우의 수를 빠짐없이 안전하게 분기할 수 있다.",
     level: "중급",
     tags: ["문법", "Java 17", "Java 21"],
     updated: "2026-12-10",
     analogy:
-      "record는 규격 봉투다. 칸(필드)만 정하면 봉투 만들기, 내용 비교, 겉면 표시(toString)가 자동으로 된다. sealed는 \"이 회사의 정식 지점은 서울점, 부산점뿐\"이라는 공식 목록이다. 목록에 없는 가짜 지점은 생길 수 없으니 모든 지점을 빠짐없이 처리했는지 확인할 수 있다.",
-    why: "DTO, 요청·응답 객체, 이벤트, 값 객체를 만들 때 생성자, getter, equals, hashCode, toString을 반복해서 쓰던 코드가 사라진다. sealed와 패턴 매칭을 쓰면 결과 타입(성공·실패) 같은 \"정해진 경우의 수\"를 컴파일러가 빠짐없이 검사한다.",
+      "record는 규격 우편 봉투다. 들어갈 항목(필드)만 적어 두면 봉투 만들기, 내용 비교, 겉면 라벨 출력(toString)을 자바가 알아서 다 해 준다. sealed는 \"우리 프랜차이즈의 공식 지점은 서울점, 부산점, 대전점 딱 세 곳뿐\"이라고 정해 둔 공식 목록이다. 목록 밖의 가짜 지점이 끼어들 수 없으니 모든 지점을 빠뜨리지 않고 관리할 수 있다.",
+    why: "예전에는 DTO(데이터 전달용 객체)나 요청·응답 객체를 하나 만들려고 해도 생성자, getter, equals, hashCode, toString을 수십 줄씩 반복해서 적어야 했다. record가 이 반복 작업을 없애 주고, sealed는 결제 결과(승인·거절·대기)처럼 정해진 상태 중 하나를 빼먹었을 때 실행 전에 에러로 알려 주어 버그를 막아 준다.",
     flow: [
-      { title: "record 선언", desc: "record Point(int x, int y) {} 한 줄로 private final 필드, 생성자, 접근자, equals, hashCode, toString이 생긴다." },
-      { title: "검증 추가", desc: "간결한 생성자(compact constructor)에서 값 검증을 넣는다." },
-      { title: "sealed 계층", desc: "sealed interface Result permits Success, Failure로 구현 타입을 제한한다." },
-      { title: "패턴 매칭 switch", desc: "switch (result) { case Success s -> ...; case Failure f -> ...; }에서 default 없이도 모든 경우를 검사한다." },
+      { title: "한 줄로 데이터 클래스 선언", desc: "record Point(int x, int y) {}라고 적으면 값이 바뀌지 않는 필드, 생성자, 조회 메서드, equals, hashCode, toString이 모두 자동 생성된다." },
+      { title: "생성자에서 값 검사", desc: "간결한 생성자(compact constructor) 안에 이메일 형식 확인이나 소문자 변환 같은 검증 로직을 넣는다." },
+      { title: "상속 가능한 자식 제한", desc: "sealed interface Result permits Success, Failure처럼 허락된 하위 타입만 상속할 수 있도록 딱 지정한다." },
+      { title: "switch로 모든 경우 처리", desc: "switch (result) { case Success s -> ...; case Failure f -> ...; }에서 default(그 외)를 적지 않아도 컴파일러가 빠진 게 없는지 검사해 준다." },
     ],
     flowNote:
-      "Java 21의 레코드 패턴을 쓰면 case Success(var data) -> 처럼 필드를 바로 꺼낼 수 있다.",
+      "Java 21부터는 case Success(var data) ->처럼 레코드 패턴을 사용해 switch 문 안에서 곧바로 내부 필드를 꺼내 쓸 수 있어 코드가 훨씬 간결해진다.",
     concepts: [
-      { term: "record", desc: "Java 16 정식. 불변 데이터 캐리어. 접근자는 getX()가 아니라 x() 형태다." },
-      { term: "compact constructor", desc: "매개변수 목록 없이 쓰는 생성자. 검증과 정규화를 넣는다." },
-      { term: "sealed / permits", desc: "Java 17 정식. 허용된 하위 타입만 상속할 수 있다. 하위 타입은 final, sealed, non-sealed 중 하나여야 한다." },
-      { term: "패턴 매칭 switch", desc: "Java 21 정식. 타입별로 분기하며 sealed와 함께 쓰면 누락을 컴파일러가 검사한다." },
+      { term: "record", desc: "Java 16부터 정식 도입된 변경 불가능한(불변) 데이터 상자다. 값을 꺼낼 때 getX()가 아니라 x()처럼 필드 이름 그대로 호출한다." },
+      { term: "compact constructor", desc: "record 안에서 매개변수 괄호 없이 쓰는 짧은 생성자다. 값을 저장하기 전에 검증하거나 다듬을 때 쓴다." },
+      { term: "sealed / permits", desc: "Java 17 정식 기능으로, permits 뒤에 적은 클래스만 상속을 허락한다. 허락받은 자식 클래스는 반드시 final(더 이상 상속 불가), sealed, non-sealed 중 하나를 붙여야 한다." },
+      { term: "패턴 매칭 switch", desc: "Java 21 정식 기능으로, 값이 어떤 타입인지에 따라 switch에서 바로 분기하고 값까지 꺼낸다. sealed와 함께 쓰면 누락 검사가 자동으로 된다." },
     ],
     code: [
       {
@@ -331,45 +331,45 @@ String message(PaymentResult r) {
       },
     ],
     points: [
-      "Spring MVC 요청·응답 DTO, @ConfigurationProperties, 이벤트 객체는 record로 만들면 간결하다.",
-      "JPA 엔티티는 record로 만들 수 없다(기본 생성자, 프록시, 가변 상태가 필요). 엔티티는 일반 클래스로.",
-      "record의 필드가 List 같은 가변 객체면 compact constructor에서 List.copyOf로 감싼다.",
-      "sealed 계층은 if-else instanceof 체인을 switch 패턴 매칭으로 바꾸고, 경우가 추가될 때 컴파일러가 수정 지점을 알려 준다.",
+      "스프링 웹 요청·응답 DTO(데이터 전달용 객체), 설정값 묶음(@ConfigurationProperties), 이벤트 객체처럼 값을 담아 전달만 하는 객체는 record로 만들면 아주 간결하다.",
+      "DB 테이블과 연결되는 JPA(자바 데이터베이스 매핑 도구) 엔티티는 record로 만들 수 없다. JPA는 기본 생성자와 가변 상태가 필요하므로 엔티티는 일반 클래스로 만든다.",
+      "record 자체는 불변이지만 필드로 List 같은 수정 가능한 객체가 들어올 수 있으므로, compact constructor 안에서 List.copyOf로 감싸 안전하게 보호한다.",
+      "if (x instanceof A) ... else if (x instanceof B)로 길게 이어지던 코드를 sealed + switch 패턴 매칭으로 바꾸면, 나중에 새 경우가 추가될 때 수정할 곳을 컴파일러가 정확히 짚어 준다.",
     ],
     qa: [
       {
         q: "record와 Lombok @Value의 차이는?",
-        a: "둘 다 불변 데이터 클래스를 만들지만 record는 언어 기능이라 별도 라이브러리가 필요 없고, 레코드 패턴 같은 언어 기능과 연동됩니다. 대신 상속을 할 수 없고 접근자 이름이 getX가 아닌 x 형태입니다.",
+        a: "둘 다 값을 바꿀 수 없는 불변 데이터 클래스를 간단히 만들어 주지만, record는 자바 언어 자체의 기능이라 별도 라이브러리나 플러그인이 필요 없고 최신 switch 패턴 매칭 기능과도 자연스럽게 연동됩니다. 대신 다른 클래스를 상속받을 수 없고 값 꺼내기 메서드 이름이 getX()가 아닌 x() 형태입니다.",
       },
       {
         q: "sealed 클래스는 언제 쓰나요?",
-        a: "결제 결과, 이벤트 종류처럼 하위 타입의 경우의 수가 정해져 있고 그 외 타입이 생기면 안 될 때 씁니다. 패턴 매칭 switch와 함께 쓰면 모든 경우를 처리했는지 컴파일러가 검사합니다.",
+        a: "결제 결과(승인/거절/대기)나 이벤트 종류처럼 가질 수 있는 하위 타입의 경우의 수가 명확히 정해져 있고, 그 외의 엉뚱한 타입이 추가되면 안 될 때 씁니다. 패턴 매칭 switch와 함께 쓰면 모든 경우를 빠짐없이 처리했는지 컴파일러가 검사해 줍니다.",
       },
     ],
     related: ["불변 객체", "enum", "Java 17 주요 기능", "Java 21 주요 기능"],
   },
 
   "Checked vs Unchecked": {
-    summary: "Checked 예외는 컴파일러가 처리(catch나 throws)를 강제하는 예외이고, Unchecked 예외(RuntimeException 하위)는 강제하지 않는다. 실무에서는 대부분 Unchecked 예외를 쓴다.",
+    summary: "Checked 예외는 컴파일러가 \"이 에러가 나면 어떻게 할지 꼭 적어 둬\"라고 처리(catch나 throws)를 강제하는 예외이고, Unchecked 예외(RuntimeException 하위)는 강제하지 않는 예외다. 실무에서는 대부분 코드를 깔끔하게 유지하기 위해 Unchecked 예외를 쓴다.",
     level: "기초",
     tags: ["예외", "설계"],
     updated: "2026-12-10",
     analogy:
-      "Checked 예외는 \"우산 챙겼어?\"라고 출발 전에 꼭 묻는 엄마다. 대비하지 않으면 집을 나설 수 없다(컴파일 오류). Unchecked 예외는 \"설마 맨홀에 빠지겠어?\" 수준의 사고라, 미리 대비를 강제하지 않고 일어나면 처리한다.",
-    why: "Checked 예외를 무분별하게 쓰면 모든 메서드에 throws가 번지거나, 귀찮아서 catch 후 무시하는 최악의 코드가 생긴다. 또 Spring의 @Transactional은 기본적으로 Unchecked 예외만 롤백하므로, 예외 종류에 따라 데이터가 커밋될 수도 있다.",
+      "Checked 예외는 현관문을 나서기 전에 \"오늘 비 온다는데 우산 챙겼어? 대답 안 하면 못 나가!\"라고 확인하는 엄마다. 미리 대비하지 않으면 출발(컴파일) 자체가 안 된다. 반면 Unchecked 예외는 \"길 가다 맨홀에 빠질 수도 있으니 조심해\" 수준의 돌발 사고라 미리 대비를 강제하진 않고 실제로 일어났을 때 처리한다.",
+    why: "Checked 예외를 무분별하게 쓰면 이 메서드를 부르는 모든 곳에 줄줄이 throws를 붙여야 해서 코드가 지저분해지거나, 귀찮아서 catch 블록을 텅 비워 에러를 영영 숨겨 버리는 최악의 코드가 생긴다. 또 스프링의 @Transactional은 기본적으로 Unchecked 예외가 터졌을 때만 DB 작업을 되돌리므로(롤백), Checked 예외가 나면 에러가 났는데도 데이터가 저장돼 버릴 수 있다.",
     flow: [
-      { title: "Throwable", desc: "모든 예외의 최상위. Error와 Exception으로 나뉜다." },
-      { title: "Error", desc: "OutOfMemoryError, StackOverflowError처럼 애플리케이션이 복구할 수 없는 문제. 잡지 않는다." },
-      { title: "Checked Exception", desc: "Exception 중 RuntimeException이 아닌 것(IOException, SQLException). 처리를 강제한다." },
-      { title: "Unchecked Exception", desc: "RuntimeException 하위(IllegalArgumentException, NullPointerException). 강제하지 않는다." },
+      { title: "Throwable (모든 오류의 뿌리)", desc: "자바에서 일어나는 모든 비정상 상황의 가장 꼭대기 부모로, Error와 Exception 두 갈래로 나뉜다." },
+      { title: "Error (시스템 심각 장애)", desc: "OutOfMemoryError(메모리 부족)나 StackOverflowError처럼 코드로 수습할 수 없는 문제다. 코드에서 잡아 처리하려 들지 않는다." },
+      { title: "Checked Exception (처리 강제)", desc: "Exception 중 RuntimeException이 아닌 예외(파일 입출력 IOException, DB SQLException)다. 반드시 잡거나 떠넘겨야 컴파일된다." },
+      { title: "Unchecked Exception (자율 처리)", desc: "RuntimeException 아래에 있는 예외(IllegalArgumentException, NullPointerException)다. 강제하지 않으며 공통 예외 처리기에서 한꺼번에 받아 처리한다." },
     ],
     flowNote:
-      "Spring은 JDBC의 Checked 예외인 SQLException을 DataAccessException(Unchecked)으로 바꿔 던진다. 대부분의 예외는 호출한 쪽에서 복구할 방법이 없기 때문이다.",
+      "스프링은 JDBC(자바 DB 연결 도구)의 Checked 예외인 SQLException을 내부에서 알아서 Unchecked 예외인 DataAccessException으로 바꿔 던져 준다. 대부분의 오류는 호출한 곳에서 당장 복구할 방법이 없기 때문이다.",
     concepts: [
-      { term: "Checked 예외", desc: "호출한 쪽이 실제로 복구할 수 있는 상황(파일 없음 → 다른 경로 시도)에 적합하다." },
-      { term: "Unchecked 예외", desc: "프로그래밍 오류나 복구할 수 없는 상황. 공통 예외 처리기에서 한 번에 처리한다." },
-      { term: "예외 전환", desc: "Checked 예외를 잡아 의미 있는 Unchecked 예외로 감싸 던지는 것. 원인(cause)을 반드시 포함한다." },
-      { term: "예외 삼키기", desc: "catch 후 아무것도 하지 않는 것. 장애 원인을 영원히 숨기는 최악의 패턴." },
+      { term: "Checked 예외", desc: "파일이 없을 때 다른 경로를 시도하는 것처럼, 호출한 쪽에서 실제로 복구할 수 있는 상황에 어울린다." },
+      { term: "Unchecked 예외", desc: "개발자 실수나 당장 복구할 수 없는 오류에 쓰며, 서버의 공통 예외 처리기 한 곳으로 모아 에러 응답을 내려준다." },
+      { term: "예외 전환", desc: "Checked 예외를 잡아서 우리 서비스에 맞는 의미 있는 Unchecked 예외로 감싸 다시 던지는 기법이다. 이때 원래 예외(cause)를 꼭 같이 넘겨야 원인이 사라지지 않는다." },
+      { term: "예외 삼키기", desc: "catch 블록을 텅 비워 두고 아무것도 안 하는 행동이다. 장애가 나도 로그조차 남지 않아 원인을 영원히 못 찾게 만드는 최악의 패턴이다." },
     ],
     code: [
       {
@@ -407,45 +407,45 @@ public void importData(Path path) throws IOException {
       },
     ],
     points: [
-      "새로 만드는 예외는 기본적으로 RuntimeException을 상속한다.",
-      "예외를 감쌀 때는 항상 원인(cause)을 생성자에 넘긴다. 로그에 Caused by가 남아야 원인을 찾을 수 있다.",
-      "예외를 잡았다면 처리하거나, 로그를 남기고 다시 던지거나, 의미 있는 예외로 바꾼다. 셋 다 아니면 잡지 않는다.",
-      "Checked 예외를 던지는 @Transactional 메서드는 rollbackFor = Exception.class를 고려한다.",
+      "우리가 직접 새로 만드는 예외 클래스는 특별한 이유가 없다면 RuntimeException(Unchecked)을 상속받아 만든다.",
+      "예외를 다른 예외로 감싸서 던질 때는 항상 원래 원인 예외(cause)를 생성자에 넘긴다. 그래야 로그에 Caused by로 진짜 원인이 남는다.",
+      "예외를 잡았다면 복구 처리를 하거나, 로그를 남기고 다시 던지거나, 의미 있는 예외로 바꿔 던진다. 셋 중 아무것도 안 할 거면 잡지 않는다.",
+      "Checked 예외를 던지는 @Transactional 메서드에서는 안전하게 롤백되도록 rollbackFor = Exception.class 옵션을 고려한다.",
     ],
     qa: [
       {
         q: "Checked 예외와 Unchecked 예외의 차이는?",
-        a: "Checked 예외는 Exception을 상속하고 RuntimeException이 아닌 예외로, 컴파일러가 catch나 throws 처리를 강제합니다. Unchecked 예외는 RuntimeException 하위로 처리를 강제하지 않습니다. 복구 가능한 상황에는 Checked, 프로그래밍 오류나 복구 불가 상황에는 Unchecked가 적합합니다.",
+        a: "Checked 예외는 Exception을 상속하지만 RuntimeException이 아닌 예외로, 개발자가 try-catch로 잡거나 throws로 넘기지 않으면 아예 컴파일이 안 됩니다. 반면 Unchecked 예외는 RuntimeException의 자식들로, 강제 검사를 하지 않아 필요한 곳에서만 잡아서 처리할 수 있습니다.",
       },
       {
         q: "최근에 Unchecked 예외를 선호하는 이유는?",
-        a: "대부분의 예외는 호출한 쪽에서 복구할 수 없어 결국 상위로 전달되는데, Checked 예외는 그 과정의 모든 메서드에 throws를 강제해 코드를 오염시키고 구현 세부사항을 노출합니다. 공통 예외 처리기에서 한 번에 다루는 편이 깔끔합니다.",
+        a: "대부분의 예외는 메서드를 부른 곳에서 당장 고칠 수 없어 결국 맨 위까지 올라가야 합니다. 이때 Checked 예외를 쓰면 그 과정의 모든 메서드에 throws를 줄줄이 붙여야 해서 코드가 지저분해지고 구현 방식이 드러납니다. Unchecked 예외로 던지고 맨 위 공통 처리기에서 한 번에 응답하는 편이 훨씬 깔끔합니다.",
       },
     ],
     related: ["커스텀 예외 설계", "try-with-resources", "@Transactional 동작 원리"],
   },
 
   "try-with-resources": {
-    summary: "try-with-resources는 파일, DB 커넥션, 스트림처럼 다 쓰면 닫아야 하는 자원을 try 블록이 끝날 때 자동으로 close해 주는 문법이다. 예외가 나도 반드시 닫힌다.",
+    summary: "try-with-resources는 파일, DB(데이터베이스) 연결, 스트림처럼 다 쓰고 나면 꼭 닫아야 하는 자원을 try 블록이 끝날 때 자동으로 close해 주는 문법이다. 중간에 예외가 터져도 빠짐없이 닫힌다.",
     level: "기초",
     tags: ["예외", "자원 관리"],
     updated: "2026-12-10",
     analogy:
-      "자동으로 닫히는 문이다. 예전에는 나갈 때마다 문을 닫아야 했고(finally에서 close), 급하게 뛰쳐나가면(예외) 잊어버리곤 했다. 이제는 문이 알아서 닫힌다.",
-    why: "close를 빼먹으면 파일 핸들, DB 커넥션, 소켓이 쌓여 \"Too many open files\"나 커넥션 풀 고갈로 서버가 멈춘다. finally로 직접 닫는 코드는 길고, close 중 예외가 원래 예외를 덮어 원인을 잃기 쉽다.",
+      "저절로 닫히는 자동문이다. 예전에는 방에서 나갈 때마다 손으로 문을 꼭 닫고 가야 했고(finally에서 close), 급하게 뛰쳐나가면(예외) 문 닫는 걸 잊어버리곤 했다. 이제는 자동문을 달아 두어 걸어 나가든 뛰쳐나가든 문이 알아서 완벽하게 닫힌다.",
+    why: "close()를 빼먹으면 파일 핸들이나 DB 연결(커넥션), 네트워크 소켓이 계속 쌓여 \"열린 파일이 너무 많다(Too many open files)\"거나 커넥션 풀이 바닥나서 서버가 멈춘다. 예전처럼 finally 블록에서 직접 닫는 코드는 길고, 닫는 도중 에러가 나면 원래 에러 기록을 덮어써서 원인을 잃어버리기 쉬웠다.",
     flow: [
-      { title: "자원 선언", desc: "try (var in = Files.newBufferedReader(path)) 처럼 괄호 안에 자원을 연다." },
-      { title: "본문 실행", desc: "try 블록 안에서 자원을 쓴다." },
-      { title: "자동 close", desc: "블록이 끝나면 정상이든 예외든 선언의 역순으로 close()가 호출된다." },
-      { title: "억제된 예외", desc: "본문 예외와 close 예외가 모두 나면 본문 예외를 던지고 close 예외는 suppressed로 붙인다." },
+      { title: "try 괄호 안에 자원 열기", desc: "try (var in = Files.newBufferedReader(path))처럼 try 뒤의 소괄호 안에 사용할 자원을 선언해 연다." },
+      { title: "블록 안에서 사용", desc: "중괄호 { ... } 안에서 파일을 읽거나 DB 작업을 수행한다." },
+      { title: "끝날 때 거꾸로 자동 닫기", desc: "블록이 끝나면 정상이든 예외가 나든 상관없이, 선언한 순서의 반대 순서로 close()가 자동 호출된다." },
+      { title: "에러 겹침 방지", desc: "본문 작업과 닫기(close) 둘 다에서 에러가 나면 본문 에러를 그대로 던지고 닫기 에러는 뒤에 덧붙여서(suppressed) 보관한다." },
     ],
     flowNote:
-      "AutoCloseable 인터페이스를 구현한 객체만 쓸 수 있다. 직접 만든 자원 클래스도 AutoCloseable을 구현하면 같은 방식으로 쓸 수 있다.",
+      "AutoCloseable이라는 인터페이스(약속)를 구현한 객체만 try (...) 괄호 안에 넣을 수 있다. 우리가 직접 만든 자원 클래스도 AutoCloseable을 구현하면 똑같이 자동 닫기 기능을 쓸 수 있다.",
     concepts: [
-      { term: "AutoCloseable", desc: "close() 메서드 하나를 가진 인터페이스. Closeable(IO용)의 상위 타입이다." },
-      { term: "suppressed 예외", desc: "close 중 발생한 예외. e.getSuppressed()로 확인할 수 있다." },
-      { term: "역순 close", desc: "여러 자원을 선언하면 나중에 연 것부터 닫는다." },
-      { term: "Java 9 개선", desc: "이미 선언된 effectively final 변수를 try (in) 처럼 바로 쓸 수 있다." },
+      { term: "AutoCloseable", desc: "'자동으로 닫을 수 있다'는 뜻으로 close() 메서드 하나만 가진 인터페이스다. 입출력용 Closeable의 상위 타입이기도 하다." },
+      { term: "suppressed 예외", desc: "본래 작업에서 이미 에러가 난 뒤 자원을 닫는 과정에서도 추가로 발생한 에러다. e.getSuppressed()로 숨겨진 에러까지 확인할 수 있다." },
+      { term: "역순 close", desc: "여러 자원을 한 번에 열면 나중에 연 것부터 거꾸로 닫아 안전하게 정리한다." },
+      { term: "Java 9 개선", desc: "이미 바깥에 선언해 둔 변수(값이 바뀌지 않는 effectively final)라면 try (in)처럼 변수 이름만 넣어도 바로 쓸 수 있다." },
     ],
     code: [
       {
@@ -485,40 +485,40 @@ try (var t = new Timer()) { heavyWork(); }   // 끝나면 자동으로 시간 �
       },
     ],
     points: [
-      "Files.lines, Files.list처럼 Stream을 돌려주는 파일 API도 자원이다. try-with-resources로 감싼다.",
-      "Spring의 JdbcTemplate, JPA는 커넥션을 알아서 닫아 준다. 직접 DataSource에서 커넥션을 꺼낼 때만 신경 쓴다.",
-      "HttpClient 응답 바디, InputStream, ExecutorService(Java 19+ AutoCloseable)도 닫아야 하는 자원이다.",
+      "Files.lines, Files.list처럼 파일 내용을 스트림으로 돌려주는 파일 API도 내부적으로 파일을 열어 두므로 반드시 try-with-resources로 감싼다.",
+      "스프링의 JdbcTemplate이나 JPA(자바 데이터베이스 매핑 도구)는 DB 연결을 알아서 닫아 준다. 직접 DataSource에서 커넥션을 꺼내 쓸 때만 신경 쓰면 된다.",
+      "HttpClient 응답 바디, InputStream, 작업 스레드 풀(ExecutorService, Java 19부터 AutoCloseable 지원)도 다 쓰면 닫아야 하는 자원이다.",
     ],
     qa: [
       {
         q: "try-with-resources의 장점은?",
-        a: "AutoCloseable 자원을 블록이 끝날 때 자동으로 닫아 누수를 막고, 코드가 짧아지며, close 중 발생한 예외를 suppressed로 보관해 원래 예외를 잃지 않습니다.",
+        a: "AutoCloseable 자원을 블록이 끝나는 즉시 자동으로 닫아 주어 메모리나 연결 누수를 막아 줍니다. finally 블록을 길게 쓸 필요가 없어 코드가 짧아지고, 자원을 닫다가 발생한 예외를 suppressed로 따로 보관해 원래의 핵심 에러 원인을 잃어버리지 않습니다.",
       },
     ],
     related: ["Checked vs Unchecked", "I/O와 NIO", "커스텀 예외 설계"],
   },
 
   "커스텀 예외 설계": {
-    summary: "커스텀 예외는 \"무엇이 잘못됐는지\"를 업무 언어로 표현한 예외다. 에러 코드와 HTTP 상태를 담은 기본 예외 하나를 만들고, 공통 예외 처리기에서 일관된 응답으로 바꾸는 구조가 실무 표준이다.",
+    summary: "커스텀 예외는 \"무엇이 잘못됐는지\"를 단순 시스템 오류가 아닌 우리 서비스의 말(예: 재고 부족, 주문 없음)로 표현하는 예외다. 에러 코드와 HTTP 상태 코드를 담은 기본 예외 하나를 만들고, 공통 예외 처리기에서 통일된 응답으로 바꿔 주는 구조가 실무 표준이다.",
     level: "중급",
     tags: ["예외", "설계", "Spring"],
     updated: "2026-12-10",
     analogy:
-      "병원 진단서와 같다. \"아파요\"(RuntimeException)보다 \"급성 장염, 코드 K52\"(OrderNotFoundException, ORDER_001)라고 적혀 있어야 다음 사람(프론트엔드, 운영자)이 정확히 대응한다.",
-    why: "예외마다 IllegalArgumentException을 쓰면 프론트엔드는 \"무슨 오류인지\" 문자열을 파싱해야 하고, 모니터링에서 오류 종류를 구분할 수 없다. 예외 체계를 잘 잡으면 API 오류 응답이 일관되고, 장애 분석이 빨라진다.",
+      "병원 진단서와 같다. 환자에게 그냥 \"아파요\"(RuntimeException)라고 적어 두면 다음 사람이 뭘 해야 할지 모른다. \"급성 장염, 질병코드 K52\"(OrderNotFoundException, ORDER_001)처럼 약속된 코드와 병명이 적혀 있어야 다음 사람(프론트엔드 화면, 운영팀)이 정확히 대응할 수 있다.",
+    why: "모든 오류마다 자바 기본 예외인 IllegalArgumentException만 던지면, 프론트엔드는 \"무슨 오류인지\" 한글 문장을 일일이 잘라 비교해야 하고 모니터링에서도 어떤 업무 오류가 자주 나는지 구분할 수 없다. 예외 체계를 잘 잡아 두면 API 오류 응답이 일관되고 장애 분석이 훨씬 빨라진다.",
     flow: [
-      { title: "에러 코드 정의", desc: "ErrorCode enum에 코드, HTTP 상태, 기본 메시지를 모은다." },
-      { title: "기본 예외", desc: "BusinessException(RuntimeException)이 ErrorCode를 갖는다." },
-      { title: "구체 예외", desc: "필요하면 OrderNotFoundException처럼 하위 예외를 만들거나, ErrorCode만 바꿔 던진다." },
-      { title: "공통 처리", desc: "@RestControllerAdvice가 예외를 잡아 { code, message } 형태의 응답으로 바꾼다." },
+      { title: "에러 코드표 정의", desc: "ErrorCode enum 안에 HTTP(웹 통신 규약) 상태, 고유 에러 번호, 기본 안내 문구를 한곳에 모은다." },
+      { title: "공통 기본 예외 만들기", desc: "RuntimeException을 상속한 BusinessException이 ErrorCode를 품도록 만든다." },
+      { title: "상황에 맞게 던지기", desc: "특별한 처리가 필요하면 하위 예외를 나누거나, 대부분은 ErrorCode만 바꿔 담아 던진다." },
+      { title: "한 곳에서 받아 응답하기", desc: "@RestControllerAdvice가 모든 예외를 가로채 { code, message } 형태의 통일된 JSON(데이터 교환 형식) 응답으로 바꿔 내려준다." },
     ],
     flowNote:
-      "예외 클래스를 오류마다 하나씩 만들면 수백 개가 된다. 처리 방식이 다를 때만 클래스를 나누고, 나머지는 ErrorCode로 구분하는 것이 균형이 좋다.",
+      "오류가 100가지라고 해서 예외 클래스를 100개씩 만들면 관리가 지옥이 된다. 처리 방식 자체가 달라야 할 때만 예외 클래스를 따로 나누고, 나머지는 ErrorCode만 바꿔 구분하는 것이 가장 균형이 좋다.",
     concepts: [
-      { term: "ErrorCode", desc: "오류 식별자, HTTP 상태, 메시지를 한곳에 모은 enum. 프론트엔드와 공유하는 계약이다." },
-      { term: "BusinessException", desc: "업무 규칙 위반을 나타내는 공통 상위 예외." },
-      { term: "예외 메시지", desc: "로그에는 원인 파악에 필요한 값(id 등)을, 응답에는 사용자용 문구를 담는다. 내부 정보는 응답에 노출하지 않는다." },
-      { term: "스택 트레이스 비용", desc: "예외 생성 시 스택 수집 비용이 있다. 흐름 제어용으로 예외를 남발하지 않는다." },
+      { term: "ErrorCode", desc: "오류 식별 코드('ORDER_001'), HTTP 상태(404 등), 안내 메시지를 한곳에 모은 enum이다. 프론트엔드와 함께 약속하는 계약서 역할을 한다." },
+      { term: "BusinessException", desc: "시스템 고장이 아니라 '재고 부족'이나 '주문 없음' 같은 업무 규칙 위반을 나타내는 우리 서비스의 대표 예외다." },
+      { term: "예외 메시지", desc: "서버 로그에는 원인 파악에 필요한 값(주문 ID 등)을 남기고, 사용자 응답에는 안전하고 친절한 문구만 담아 내부 정보가 새지 않게 한다." },
+      { term: "스택 트레이스 비용", desc: "예외 객체를 생성할 때마다 현재 실행 위치 기록(스택 트레이스)을 모으느라 비용이 든다. 일반 if문 대신 흐름 제어용으로 예외를 남발하면 안 된다." },
     ],
     code: [
       {
@@ -576,41 +576,41 @@ public class GlobalExceptionHandler {
       },
     ],
     points: [
-      "예상된 업무 오류는 warn, 예상 못한 오류는 error 레벨로 스택 트레이스와 함께 남긴다.",
-      "응답에 SQL, 스택 트레이스, 내부 클래스명을 노출하지 않는다. 보안 취약점이 된다.",
-      "에러 코드 목록은 API 문서에 함께 공개해 프론트엔드가 코드 기준으로 분기하게 한다.",
-      "Spring 6의 ProblemDetail(RFC 9457) 형식을 표준 오류 응답으로 쓰는 것도 좋은 선택이다.",
+      "예상 가능한 업무 오류(재고 부족 등)는 warn 레벨로 가볍게 남기고, 예상 못 한 서버 오류는 error 레벨로 상세 추적 기록(스택 트레이스)과 함께 남긴다.",
+      "사용자에게 내려주는 응답에 SQL 쿼리문, 스택 트레이스, 내부 클래스 이름 같은 정보를 노출하지 않는다. 보안 취약점이 된다.",
+      "에러 코드 목록은 API 문서에 함께 공개해 프론트엔드가 안내 문구 대신 코드(예: ORDER_001) 기준으로 화면을 분기하게 한다.",
+      "Spring 6(Spring Boot 3)부터 기본 지원하는 표준 오류 응답 형식인 ProblemDetail(RFC 9457 웹 표준 규격)을 쓰는 것도 좋은 선택이다.",
     ],
     qa: [
       {
         q: "예외 처리를 어떻게 설계하셨나요?",
-        a: "ErrorCode enum에 HTTP 상태, 에러 코드, 메시지를 정의하고, 이를 가진 BusinessException을 업무 예외의 상위로 두었습니다. @RestControllerAdvice에서 BusinessException과 검증 예외, 예상 못한 예외를 구분해 일관된 형식으로 응답하고, 로그 레벨도 다르게 남겼습니다.",
+        a: "ErrorCode enum에 HTTP 상태, 고유 에러 코드, 메시지를 정의하고, 이를 필드로 가진 BusinessException을 업무 예외의 공통 부모로 두었습니다. @RestControllerAdvice에서 업무 예외, 입력값 검증 예외, 예상치 못한 예외를 구분해 모두 일관된 JSON 형식으로 응답하고 로그 중요도도 다르게 남겼습니다.",
       },
     ],
     related: ["Checked vs Unchecked", "@ControllerAdvice 예외 처리", "응답 포맷"],
   },
 
   "Object 클래스 메서드": {
-    summary: "모든 클래스는 Object를 상속하고, equals, hashCode, toString, getClass 같은 메서드를 물려받는다. 값 비교가 필요한 클래스는 equals와 hashCode를, 디버깅을 위해 toString을 재정의한다.",
+    summary: "자바의 모든 클래스는 보이지 않는 최고 조상 Object를 자동으로 상속하며, equals, hashCode, toString, getClass 같은 기본 메서드를 물려받는다. 두 객체의 내용이 같은지 비교하거나 로그를 읽기 쉽게 찍으려면 이 메서드들을 내 클래스에 맞게 다시 작성(재정의)해야 한다.",
     level: "기초",
     tags: ["기초", "객체지향"],
     updated: "2026-12-10",
     analogy:
-      "모든 사람이 태어날 때 받는 기본 서류 세트다. 신분증(hashCode), 본인 확인 방법(equals), 자기소개서(toString)가 들어 있는데, 기본 서류는 \"주민등록번호가 같으면 같은 사람\"처럼 너무 단순해서 상황에 맞게 다시 써야 할 때가 많다.",
-    why: "equals를 재정의하지 않으면 내용이 같은 객체도 다르다고 판단되어 contains, remove, Set 중복 제거가 동작하지 않는다. toString을 재정의하지 않으면 로그에 com.yg.User@1b6d3586 같은 쓸모없는 값만 찍힌다.",
+      "모든 사람이 태어날 때 기본으로 받는 서류 세트다. 신분 번호(hashCode), 본인 확인 방법(equals), 자기소개서(toString)가 들어 있는데, 처음 기본값은 \"메모리 주소가 완전히 똑같은 한 객체만 같은 것\"처럼 너무 단순하고 자기소개서도 외계어(User@1b6d3586)로 적혀 있어 상황에 맞게 고쳐 써야 할 때가 많다.",
+    why: "equals를 다시 쓰지 않으면 이메일이 똑같은 두 객체라도 서로 다른 것으로 취급되어 리스트의 contains, remove나 Set의 중복 제거가 동작하지 않는다. toString을 다시 쓰지 않으면 에러 로그에 com.yg.User@1b6d3586 같은 알 수 없는 글자만 찍혀 디버깅이 매우 어려워진다.",
     flow: [
-      { title: "equals", desc: "기본은 ==(같은 객체인가). 재정의해서 값이 같으면 같다고 판단하게 한다." },
-      { title: "hashCode", desc: "equals가 true인 두 객체는 같은 hashCode를 가져야 한다. HashMap, HashSet이 이를 이용한다." },
-      { title: "toString", desc: "기본은 클래스명@해시값. 재정의해서 주요 필드를 보여 준다." },
-      { title: "기타", desc: "getClass(런타임 타입), clone(사용 비권장), wait/notify(저수준 동기화)." },
+      { title: "equals (내용 비교)", desc: "기본은 ==(같은 메모리 주소인가)이지만, 재정의해서 안에 담긴 값이 같으면 같다고 판단하게 바꾼다." },
+      { title: "hashCode (빠른 분류 번호)", desc: "equals가 true로 같은 두 객체는 반드시 같은 hashCode 숫자를 내놓아야 HashMap이나 HashSet이 제대로 동작한다." },
+      { title: "toString (사람이 읽을 설명)", desc: "기본값인 '클래스명@해시값' 대신 주요 필드 값이 보이도록 읽기 쉽게 문자열로 만들어 준다." },
+      { title: "기타 기본 메서드", desc: "실행 중 실제 타입을 알려 주는 getClass, 복제용 clone(사용 비권장), 스레드 대기·알림용 wait/notify 등이 있다." },
     ],
     flowNote:
-      "record는 equals, hashCode, toString을 모든 필드 기준으로 자동 생성한다. 일반 클래스는 IDE 생성 기능이나 Objects.equals, Objects.hash를 쓴다.",
+      "record로 클래스를 만들면 모든 필드를 기준으로 equals, hashCode, toString이 자동 생성된다. 일반 클래스는 개발 도구(IDE)의 자동 생성 기능이나 Objects.equals, Objects.hash 도구를 써서 실수를 막는다.",
     concepts: [
-      { term: "equals 규약", desc: "반사성(a=a), 대칭성(a=b면 b=a), 추이성, 일관성, null과 비교 시 false." },
-      { term: "hashCode 규약", desc: "equals가 같으면 hashCode도 같아야 한다. 반대(hashCode가 같으면 equals도 같다)는 필요 없다." },
-      { term: "Objects 유틸", desc: "Objects.equals(a, b), Objects.hash(...), Objects.requireNonNull, Objects.toString." },
-      { term: "clone", desc: "얕은 복사와 Cloneable 규약 문제로 권장하지 않는다. 복사 생성자나 정적 팩토리를 쓴다." },
+      { term: "equals 규약", desc: "상식적인 비교 규칙이다. 자기 자신과는 항상 같고(반사성), A=B면 B=A이며(대칭성), A=B이고 B=C면 A=C이고(추이성), 늘 결과가 같으며(일관성), null과 비교하면 무조건 false여야 한다." },
+      { term: "hashCode 규약", desc: "equals로 비교했을 때 같다면 hashCode() 값도 반드시 같아야 한다. 반대로 hashCode가 우연히 같다고 해서 equals까지 같을 필요는 없다." },
+      { term: "Objects 유틸", desc: "null이 들어와도 에러 없이 안전하게 비교하는 Objects.equals(a, b), 해시 계산용 Objects.hash(...), null 검사용 Objects.requireNonNull 등을 제공한다." },
+      { term: "clone", desc: "객체를 복사하는 옛날 방식이지만 내부 객체까지 복사되지 않는 얕은 복사 문제와 까다로운 규약 때문에 권장하지 않는다. 복사 생성자나 정적 메서드를 쓰는 편이 낫다." },
     ],
     code: [
       {
@@ -648,42 +648,42 @@ public record EmailRecord(String value) {
       },
     ],
     points: [
-      "equals를 재정의하면 hashCode도 반드시 함께 재정의한다.",
-      "toString에 비밀번호, 주민번호, 토큰 같은 민감 정보를 넣지 않는다. 로그에 그대로 남는다.",
-      "JPA 엔티티의 equals/hashCode는 지연 로딩 프록시와 아직 없는 ID 때문에 까다롭다. 필요할 때만, 식별자 기준으로 신중하게 구현한다.",
-      "양방향 연관관계 엔티티에 Lombok @ToString을 그대로 쓰면 서로를 계속 호출해 StackOverflowError가 난다.",
+      "equals를 재정의하면 hashCode도 반드시 짝으로 함께 재정의한다.",
+      "toString 안에 비밀번호, 주민번호, 인증 토큰 같은 민감 정보를 넣지 않는다. 로그에 그대로 남는다.",
+      "JPA(자바 데이터베이스 매핑 도구) 엔티티의 equals/hashCode는 지연 로딩 프록시(가짜 대리 객체)와 저장 전 없는 ID 때문에 까다롭다. 꼭 필요할 때만 식별자 기준으로 신중하게 구현한다.",
+      "서로를 참조하는 양방향 연관관계 엔티티에 Lombok @ToString을 그대로 쓰면 서로를 계속 호출하는 무한 루프에 빠져 StackOverflowError가 난다.",
     ],
     qa: [
       {
         q: "equals와 ==의 차이는?",
-        a: "==는 기본형이면 값을, 참조형이면 같은 객체인지(주소)를 비교합니다. equals는 Object의 기본 구현은 ==와 같지만, 재정의해서 객체의 논리적 값이 같은지 비교하도록 만듭니다.",
+        a: "==는 숫자(int 등) 같은 기본형에서는 값을, 객체(참조형)에서는 완전히 같은 메모리 주소의 객체인지를 비교합니다. equals는 Object의 기본 구현은 ==와 같지만, 재정의해서 주소는 달라도 안에 든 논리적인 값이 같은지 비교하도록 만듭니다.",
       },
     ],
     related: ["equals와 hashCode", "HashMap 내부 동작", "기본형 vs 참조형"],
   },
 
   "날짜와 시간 API": {
-    summary: "Java 8의 java.time 패키지(LocalDate, LocalDateTime, ZonedDateTime, Instant, Duration)는 불변이고 명확한 날짜·시간 타입을 제공한다. 오래된 Date, Calendar는 쓰지 않는다.",
+    summary: "Java 8의 java.time 패키지(LocalDate, LocalDateTime, ZonedDateTime, Instant, Duration)는 한 번 정하면 값이 바뀌지 않아(불변) 안전하고 용도가 명확한 날짜·시간 도구다. 버그가 많은 옛날 Date, Calendar는 쓰지 않는다.",
     level: "기초",
     tags: ["API", "시간"],
     updated: "2026-12-10",
     analogy:
-      "LocalDateTime은 \"벽시계\"다. 지금 몇 시인지는 알지만 어느 나라 시계인지는 모른다. Instant는 \"세계 표준 초시계\"로, 전 세계 어디서 봐도 같은 순간을 가리킨다. 서버와 DB에는 초시계(Instant)로 기록하고, 사람에게 보여 줄 때 그 나라 벽시계로 바꾼다.",
-    why: "시간대(타임존) 버그는 \"한국에서는 맞는데 해외 사용자에겐 하루 밀려 보인다\", \"서버를 옮겼더니 9시간 차이가 난다\" 같은 형태로 나타난다. 어떤 타입을 언제 써야 하는지 알면 대부분 예방할 수 있다.",
+      "LocalDateTime은 방에 걸린 \"벽시계\"다. 지금 몇 시인지는 알지만 어느 나라 시계인지는 모른다. 반면 Instant는 전 세계 어디서 봐도 같은 순간을 가리키는 \"세계 표준 초시계\"다. 서버와 DB(데이터베이스)에는 헷갈리지 않게 초시계(Instant)로 기록하고, 사람에게 보여 줄 때 그 나라 벽시계로 바꿔 보여 주면 시간 착오가 없다.",
+    why: "시간대(타임존) 개념 없이 날짜를 다루면 \"한국에서는 맞는데 해외 사용자에겐 하루 밀려 보인다\", \"서버를 옮겼더니 시간이 갑자기 9시간씩 차이 난다\" 같은 사고가 터진다. 어떤 날짜 타입을 언제 써야 하는지 알면 대부분 예방할 수 있다.",
     flow: [
-      { title: "순간 기록", desc: "이벤트가 일어난 시각은 Instant(UTC 기준 타임스탬프)로 기록한다." },
-      { title: "저장", desc: "DB에는 UTC 기준(TIMESTAMP, timestamptz)으로 저장한다. JVM과 DB의 타임존을 명시적으로 맞춘다." },
-      { title: "변환", desc: "보여 줄 때 instant.atZone(ZoneId.of(\"Asia/Seoul\"))로 사용자의 시간대로 바꾼다." },
-      { title: "계산", desc: "기간은 Duration(시간 단위)·Period(날짜 단위), 날짜 연산은 plusDays, with 같은 메서드로." },
+      { title: "순간 기록 (Instant)", desc: "이벤트가 일어난 절대 시각은 세계 표준시(UTC) 기준 타임스탬프인 Instant로 기록한다." },
+      { title: "DB에 기준 맞춰 저장", desc: "데이터베이스에는 세계 표준시(UTC) 기준으로 저장하고, 자바 실행 환경(JVM)과 DB의 시간대 설정을 명확히 맞춘다." },
+      { title: "사용자 시간대로 변환", desc: "화면에 보여 줄 때 instant.atZone(ZoneId.of(\"Asia/Seoul\"))로 사용자의 지역 시간대로 바꾼다." },
+      { title: "기간과 날짜 계산", desc: "시간 간격은 Duration(시·분·초 단위)·Period(년·월·일 단위)로 구하고, 날짜 연산은 plusDays, with 같은 메서드로 새 값을 만든다." },
     ],
     flowNote:
-      "생일, 휴일처럼 \"시간대와 무관한 날짜\"는 LocalDate가 맞다. \"서울 기준 매일 오전 9시\"처럼 시간대가 의미 있으면 ZonedDateTime을 쓴다.",
+      "생일, 공휴일처럼 \"시간대와 무관한 달력 날짜\"는 LocalDate가 맞다. \"서울 기준 매일 오전 9시\"처럼 특정 지역의 시간대가 중요하면 ZonedDateTime을 쓴다.",
     concepts: [
-      { term: "LocalDate / LocalTime / LocalDateTime", desc: "시간대 정보가 없는 날짜·시간. 사람이 읽는 달력과 시계." },
-      { term: "Instant", desc: "1970-01-01T00:00Z부터의 경과 시간. 기계용 타임스탬프." },
-      { term: "ZonedDateTime / OffsetDateTime", desc: "시간대(Asia/Seoul) 또는 오프셋(+09:00)을 가진 날짜·시간." },
-      { term: "Duration / Period", desc: "Duration은 초·나노초 기반(2시간 30분), Period는 년·월·일 기반(3개월)." },
-      { term: "Clock", desc: "현재 시각을 주입 가능하게 만드는 추상화. 테스트에서 시간을 고정할 때 쓴다." },
+      { term: "LocalDate / LocalTime / LocalDateTime", desc: "시간대 정보가 없는 날짜·시간이다. 사람이 읽는 달력과 벽시계 용도로 쓴다." },
+      { term: "Instant", desc: "1970년 1월 1일 0시(UTC)부터 흐른 시간을 재는 절대 시점이다. 기계나 서버 기록용 타임스탬프로 쓴다." },
+      { term: "ZonedDateTime / OffsetDateTime", desc: "시간대 이름(Asia/Seoul) 또는 시차 오프셋(+09:00)을 함께 기억하는 날짜·시간이다." },
+      { term: "Duration / Period", desc: "Duration은 초·나노초 기반 시간 간격(2시간 30분), Period는 년·월·일 기반 날짜 간격(3개월)을 다룬다." },
+      { term: "Clock", desc: "현재 시각을 외부에서 주입 가능하게 만드는 시계 부품이다. 테스트할 때 시간을 특정 시점으로 고정하고 싶을 때 쓴다." },
     ],
     code: [
       {
@@ -715,42 +715,42 @@ class CouponService {
       },
     ],
     points: [
-      "Date, Calendar, SimpleDateFormat은 가변이고 스레드에 안전하지 않다. 새 코드는 java.time만 쓴다.",
-      "서버, DB, JVM의 타임존을 명시적으로 설정한다(예: JVM -Duser.timezone=UTC 또는 Asia/Seoul로 팀 통일).",
-      "API로 주고받는 시각은 ISO-8601 문자열(2026-12-10T02:00:00+09:00)로 오프셋을 포함한다.",
-      "LocalDateTime.now()를 비즈니스 로직에서 직접 부르면 테스트가 어렵다. Clock을 주입받는다.",
+      "옛날 Date, Calendar, SimpleDateFormat은 값이 바뀔 수 있고 여러 스레드가 동시에 쓰면 값이 깨진다. 새 코드에서는 무조건 java.time만 쓴다.",
+      "서버, DB, 자바 실행 환경(JVM)의 시간대 설정을 명시적으로 통일한다(예: JVM 옵션 -Duser.timezone=UTC 또는 Asia/Seoul로 팀 통일).",
+      "API로 주고받는 시각은 2026-12-10T02:00:00+09:00처럼 시차 오프셋이 포함된 국제 표준 날짜 문자열(ISO-8601)로 주고받는다.",
+      "비즈니스 로직 안에서 LocalDateTime.now()를 직접 부르면 테스트할 때 시간을 조종하기 어렵다. Clock을 주입받도록 만든다.",
     ],
     qa: [
       {
         q: "LocalDateTime과 ZonedDateTime, Instant는 언제 쓰나요?",
-        a: "LocalDateTime은 시간대 없는 날짜·시간으로 화면 입력값 등에 쓰고, ZonedDateTime은 특정 시간대 기준의 일정에 쓰며, Instant는 시간대와 무관한 절대 시점으로 이벤트 발생 시각 기록과 저장에 씁니다.",
+        a: "LocalDateTime은 시간대가 필요 없는 화면 입력값이나 단순 달력 날짜·시간에 씁니다. ZonedDateTime은 '서울 기준 오전 9시'처럼 특정 지역 시간대가 중요할 때 쓰고, Instant는 시간대와 무관한 전 세계 공통 절대 시점이므로 이벤트 발생 시각 기록과 DB 저장에 가장 적합합니다.",
       },
     ],
     related: ["불변 객체", "Java 8 주요 기능", "record와 sealed"],
   },
 
   "I/O와 NIO": {
-    summary: "Java I/O(java.io)는 바이트·문자를 스트림으로 순서대로 읽고 쓰는 블로킹 방식이고, NIO(java.nio)는 버퍼와 채널, 그리고 편리한 Files·Path API를 제공한다. 일반 파일 작업은 Files API로 충분하다.",
+    summary: "자바 I/O(java.io, 입출력)는 바이트·문자를 물 흐르는 파이프(스트림)처럼 한 방향으로 순서대로 기다리며 읽고 쓰는 방식이고, NIO(java.nio, 새로운 입출력)는 큰 그릇(버퍼)과 통로(채널)로 빠르게 옮기며 편리한 Files·Path API까지 제공한다. 일반적인 파일 작업은 Files API만으로 충분하다.",
     level: "중급",
     tags: ["API", "I/O"],
     updated: "2026-12-10",
     analogy:
-      "I/O 스트림은 수도꼭지다. 물(데이터)이 한 방향으로 흐르고, 물이 올 때까지 컵을 대고 기다린다(블로킹). NIO의 버퍼와 채널은 양동이로 물을 퍼 나르는 방식이고, 셀렉터는 여러 수도꼭지를 한 사람이 돌아보며 물이 나오는 곳만 받는 관리인이다.",
-    why: "파일 업로드·다운로드, CSV 처리, 로그 읽기는 실무에서 자주 한다. 큰 파일을 한 번에 메모리에 올리면 OutOfMemoryError가 나고, 문자 인코딩을 지정하지 않으면 한글이 깨진다. Netty, Tomcat NIO 커넥터, WebFlux도 NIO 위에서 동작한다.",
+      "I/O 스트림은 수도꼭지다. 물(데이터)이 한 방향으로만 흐르고, 물이 나올 때까지 컵을 대고 멍하니 기다려야 한다(블로킹). 반면 NIO의 버퍼와 채널은 큰 양동이로 물을 퍼 나르는 방식이고, 셀렉터(Selector)는 관리인 한 명이 수도꼭지 여러 개를 둘러보며 실제로 물이 나오는 꼭지만 골라 받는 똑똑한 방식이다.",
+    why: "파일 업로드·다운로드, CSV(표 형태 텍스트) 처리, 로그 읽기는 실무에서 아주 자주 한다. 이때 수 GB짜리 큰 파일을 한 번에 메모리에 올리면 메모리 부족 오류(OutOfMemoryError)가 나고, 글자 인코딩(UTF-8 등)을 지정하지 않으면 한글이 외계어로 깨진다. Netty나 스프링 WebFlux 같은 고성능 서버도 NIO 위에서 동작한다.",
     flow: [
-      { title: "경로 지정", desc: "Path.of(\"data/orders.csv\")로 파일 위치를 표현한다." },
-      { title: "읽기 방식 선택", desc: "작은 파일은 Files.readString, 큰 파일은 Files.lines나 BufferedReader로 한 줄씩." },
-      { title: "인코딩 지정", desc: "StandardCharsets.UTF_8을 명시한다(Java 18부터 기본값도 UTF-8)." },
-      { title: "닫기", desc: "스트림과 리더는 try-with-resources로 닫는다." },
+      { title: "경로 지정 (Path)", desc: "Path.of(\"data/orders.csv\")처럼 운영체제에 구애받지 않는 파일 위치 객체를 만든다." },
+      { title: "크기에 맞는 읽기 방식 선택", desc: "작은 파일은 Files.readString으로 한 번에 읽고, 큰 파일은 Files.lines나 BufferedReader로 한 줄씩 흘려보내며 읽는다." },
+      { title: "글자 인코딩 지정 (UTF-8)", desc: "StandardCharsets.UTF_8을 명시해 한글이 깨지지 않게 막는다(Java 18부터는 기본값도 UTF-8이다)." },
+      { title: "다 쓴 자원 닫기", desc: "파일을 열어 둔 스트림과 리더는 반드시 try-with-resources로 감싸 닫는다." },
     ],
     flowNote:
-      "바이트 스트림(InputStream/OutputStream)은 이미지, PDF 같은 바이너리에, 문자 스트림(Reader/Writer)은 텍스트에 쓴다. Buffered가 붙은 클래스로 감싸면 디스크 접근 횟수가 줄어 훨씬 빠르다.",
+      "이미지나 PDF 같은 이진 파일은 바이트 스트림(InputStream/OutputStream)으로, 텍스트 파일은 문자 스트림(Reader/Writer)으로 다룬다. 이름 앞에 Buffered가 붙은 클래스로 감싸면 데이터를 모아서 디스크와 주고받아 속도가 훨씬 빨라진다.",
     concepts: [
-      { term: "InputStream / OutputStream", desc: "바이트 단위 입출력의 최상위 추상 클래스." },
-      { term: "Reader / Writer", desc: "문자 단위 입출력. 인코딩을 고려한다." },
-      { term: "Path / Files", desc: "NIO.2(Java 7)의 파일 API. 읽기, 쓰기, 복사, 이동, 목록 조회를 한 줄로." },
-      { term: "Buffer / Channel", desc: "NIO의 데이터 그릇과 양방향 통로. 대용량 파일 복사, 메모리 매핑에 쓴다." },
-      { term: "Selector", desc: "하나의 스레드로 여러 채널의 이벤트를 감시하는 논블로킹 I/O의 핵심." },
+      { term: "InputStream / OutputStream", desc: "이미지, PDF 같은 바이트(0과 1) 단위 데이터를 읽고 쓰는 기본 통로다." },
+      { term: "Reader / Writer", desc: "글자(문자) 단위 데이터를 인코딩 규칙(UTF-8 등)에 맞춰 읽고 쓰는 통로다." },
+      { term: "Path / Files", desc: "NIO.2(Java 7)에서 추가된 파일 도구다. 파일 읽기, 쓰기, 복사, 이동, 목록 조회를 메서드 한 줄로 끝낼 수 있다." },
+      { term: "Buffer / Channel", desc: "NIO에서 데이터를 임시로 담는 그릇(Buffer)과 양방향으로 오가는 통로(Channel)다. 대용량 파일 복사 등에 쓴다." },
+      { term: "Selector", desc: "스레드(일꾼) 하나로 여러 네트워크 통로의 상태를 감시하다가 데이터가 들어온 곳만 골라 처리하는 논블로킹 I/O의 핵심이다." },
     ],
     code: [
       {
@@ -789,41 +789,41 @@ void save(MultipartFile file) throws IOException {
       },
     ],
     points: [
-      "인코딩을 항상 명시한다. 운영 서버의 기본 인코딩이 달라 한글이 깨지는 사고가 잦다(Java 18 이전).",
-      "사용자 입력으로 파일 경로를 만들 때 ../ 같은 경로 조작을 막는다(normalize 후 기준 폴더 안인지 확인).",
-      "큰 파일은 스트림으로 처리하고, 업로드 파일은 원래 이름 대신 UUID 같은 이름으로 저장한다.",
-      "서버 애플리케이션에서 직접 Selector를 다룰 일은 드물다. Netty나 WebFlux 같은 프레임워크가 감싸 준다.",
+      "문자 인코딩(UTF-8 등)을 항상 명시한다. 내 컴퓨터와 운영 서버의 기본 인코딩이 달라 한글이 깨지는 사고가 잦다(특히 Java 18 이전).",
+      "사용자가 입력한 글자로 파일 경로를 만들 때 ../ 같은 상위 폴더 이동 문자를 넣어 남의 파일을 훔쳐보는 경로 조작 공격을 막아야 한다(normalize 후 지정 폴더 안인지 확인).",
+      "큰 파일은 스트림으로 한 줄씩 처리하고, 사용자가 업로드한 파일은 원래 이름 대신 UUID(무작위 고유 ID) 같은 새 이름으로 저장해 덮어쓰기와 보안 사고를 막는다.",
+      "웹 서버 개발자가 직접 Selector를 만질 일은 거의 없다. Netty나 스프링 WebFlux 같은 프레임워크가 내부에서 알아서 감싸 준다.",
     ],
     qa: [
       {
         q: "IO와 NIO의 차이는?",
-        a: "IO는 스트림 기반으로 한 방향으로 데이터를 읽고 쓰며 블로킹 방식입니다. NIO는 버퍼와 채널 기반으로 양방향이고, 셀렉터를 이용한 논블로킹 방식을 지원해 적은 스레드로 많은 연결을 처리할 수 있습니다. 또 Files, Path 같은 편리한 파일 API를 제공합니다.",
+        a: "기존 IO는 스트림 기반으로 한 방향으로만 데이터를 읽고 쓰며 데이터가 올 때까지 스레드가 기다리는 블로킹 방식입니다. NIO는 버퍼와 채널 기반으로 양방향 이동이 가능하고, 셀렉터를 이용한 논블로킹 방식 덕분에 적은 스레드로 많은 연결을 동시에 처리할 수 있습니다. 또 Files, Path 같은 훨씬 편리한 파일 API를 제공합니다.",
       },
     ],
     related: ["try-with-resources", "Checked vs Unchecked", "WebFlux 개요"],
   },
 
   "어노테이션과 리플렉션": {
-    summary: "어노테이션은 코드에 붙이는 메타데이터 표시이고, 리플렉션은 실행 중에 클래스, 메서드, 필드, 어노테이션 정보를 읽고 조작하는 기능이다. Spring, JPA, Jackson이 이 둘로 동작한다.",
+    summary: "어노테이션(@)은 코드 위에 붙이는 '메모 스티커'이고, 리플렉션은 프로그램이 실행되는 도중에 그 스티커와 클래스, 메서드, 필드 구조를 읽어 내고 조종하는 기술이다. 우리가 쓰는 Spring과 JPA, Jackson이 모두 이 둘의 조합으로 동작한다.",
     level: "중급",
     tags: ["API", "프레임워크 원리"],
     updated: "2026-12-10",
     analogy:
-      "어노테이션은 택배 상자에 붙인 스티커(\"취급 주의\", \"냉장 보관\")다. 스티커 자체는 아무 일도 하지 않는다. 리플렉션은 물류 센터 직원이 상자를 스캔해 스티커를 읽고 그에 맞게 처리하는 것이다.",
-    why: "@Transactional, @Autowired, @Entity, @JsonProperty가 \"어떻게\" 동작하는지 이해하려면 어노테이션과 리플렉션을 알아야 한다. 직접 공통 기능(로그, 권한 체크)을 만들 때 커스텀 어노테이션과 AOP를 조합해 쓰기도 한다.",
+      "어노테이션은 택배 상자 겉면에 붙이는 스티커(\"취급 주의\", \"냉장 보관\")다. 스티커 자체는 아무 일도 하지 못한다. 리플렉션은 물류 센터 직원이 상자를 스캐너로 읽어 스티커 내용을 확인한 뒤, 실제로 냉장 창고에 넣거나 조심조심 옮기는 행동이다.",
+    why: "@Transactional, @Autowired, @Entity, @JsonProperty 같은 기능들이 도대체 어떻게 마법처럼 동작하는지 원리를 이해하려면 어노테이션과 리플렉션을 알아야 한다. 직접 공통 기능(실행 시간 로깅, 권한 체크)을 만들고 싶을 때 나만의 어노테이션과 AOP(공통 기능 분리 기술)를 조합해 쓰기도 한다.",
     flow: [
-      { title: "어노테이션 정의", desc: "@interface로 선언하고, @Retention(RUNTIME)으로 실행 중에도 남게 한다." },
-      { title: "코드에 부착", desc: "클래스, 메서드, 필드 등에 붙인다(@Target으로 위치 제한)." },
-      { title: "리플렉션으로 탐색", desc: "프레임워크가 시작할 때 클래스를 스캔해 getAnnotation으로 표시를 찾는다." },
-      { title: "동작 부여", desc: "찾은 정보로 빈 등록, 프록시 생성, 필드 주입, JSON 매핑 같은 일을 한다." },
+      { title: "스티커 양식 정의", desc: "@interface로 새 어노테이션을 선언하고, 실행 중에도 지워지지 않게 @Retention(RUNTIME)을 붙인다." },
+      { title: "코드에 스티커 붙이기", desc: "@Target으로 붙일 수 있는 위치(메서드, 필드 등)를 제한한 뒤 실제 클래스, 메서드, 필드에 붙인다." },
+      { title: "리플렉션으로 훑어 찾기", desc: "프레임워크가 시작할 때 클래스들을 스캔해 getAnnotation으로 스티커가 붙은 곳을 찾아낸다." },
+      { title: "실제 동작 입히기", desc: "찾아낸 정보를 바탕으로 객체를 자동 등록하거나, 대리인(프록시)을 세우고, 필드에 값을 채우거나 JSON 변환을 수행한다." },
     ],
     flowNote:
-      "리플렉션은 일반 메서드 호출보다 느리고 컴파일 타임 검사를 피해 가므로, 프레임워크 내부처럼 꼭 필요한 곳에서만 쓴다. 애플리케이션 코드에서는 직접 쓸 일이 드물다.",
+      "리플렉션은 실행 중에 구조를 뒤져서 접근하므로 일반 메서드 호출보다 느리고 컴파일 단계의 안전 검사를 피해 간다. 그래서 프레임워크 내부처럼 꼭 필요한 곳에서만 쓰고, 일반 앱 코드에서는 직접 쓸 일이 거의 없다.",
     concepts: [
-      { term: "@Retention", desc: "SOURCE(컴파일 후 사라짐, @Override), CLASS(기본), RUNTIME(실행 중 리플렉션으로 읽기 가능)." },
-      { term: "@Target", desc: "어노테이션을 붙일 수 있는 위치(TYPE, METHOD, FIELD, PARAMETER 등)." },
-      { term: "Class 객체", desc: "클래스의 메타정보. User.class, obj.getClass()로 얻는다." },
-      { term: "애노테이션 프로세서", desc: "컴파일 시점에 어노테이션을 읽어 코드를 생성하는 도구. Lombok, QueryDSL, MapStruct." },
+      { term: "@Retention", desc: "어노테이션 스티커가 언제까지 남는지 정한다. SOURCE(컴파일 후 사라짐, @Override), CLASS(기본값, 바이트코드까지), RUNTIME(실행 중 리플렉션으로 읽기 가능)이 있다." },
+      { term: "@Target", desc: "어노테이션을 붙일 수 있는 위치(클래스 TYPE, 메서드 METHOD, 필드 FIELD, 매개변수 PARAMETER 등)를 지정한다." },
+      { term: "Class 객체", desc: "클래스의 설계도 정보를 담고 있는 객체다. User.class나 obj.getClass()로 얻는다." },
+      { term: "애노테이션 프로세서", desc: "실행 중(리플렉션)이 아니라 컴파일 시점에 미리 어노테이션을 읽어 코드를 자동 생성하는 도구다. Lombok, QueryDSL, MapStruct가 이 방식이다." },
     ],
     code: [
       {
@@ -875,14 +875,14 @@ f.set(user, "윤규");`,
       },
     ],
     points: [
-      "공통 관심사(로깅, 권한, 실행 시간 측정)는 커스텀 어노테이션 + AOP로 만들면 비즈니스 코드가 깔끔해진다.",
-      "어노테이션 기반 AOP도 프록시로 동작하므로 자기 호출에는 적용되지 않는다.",
-      "Spring Boot 3의 네이티브 이미지(GraalVM)는 리플렉션을 제한적으로 지원하므로 힌트 설정이 필요할 수 있다.",
+      "로깅, 권한 검사, 실행 시간 측정 같은 공통 기능은 커스텀 어노테이션과 AOP(공통 기능 분리 기술)로 만들면 핵심 비즈니스 코드가 훨씬 깔끔해진다.",
+      "어노테이션 기반 AOP 기능은 대리인(프록시)을 거쳐 동작하므로, 같은 클래스 안의 메서드를 자기 자신이 직접 호출할 때(자기 호출)는 적용되지 않는다.",
+      "Spring Boot 3의 네이티브 이미지(GraalVM, 실행 파일을 아주 빠르게 띄우는 방식)를 쓸 때는 리플렉션이 제한되므로 별도 힌트 설정이 필요할 수 있다.",
     ],
     qa: [
       {
         q: "리플렉션이란 무엇이고 어디에 쓰이나요?",
-        a: "실행 중에 클래스의 구조(필드, 메서드, 생성자, 어노테이션)를 조회하고 객체를 생성하거나 메서드를 호출하는 기능입니다. Spring의 DI와 AOP, JPA의 엔티티 매핑, Jackson의 JSON 변환 같은 프레임워크가 사용합니다. 느리고 캡슐화를 깨므로 애플리케이션 코드에서는 신중히 씁니다.",
+        a: "프로그램이 실행 중인 상태에서 클래스의 구조(필드, 메서드, 생성자, 어노테이션)를 조회하고, 객체를 만들거나 메서드를 호출하고 심지어 private 필드에 값을 넣는 기능입니다. Spring의 DI(의존성 주입)와 AOP, JPA의 DB 매핑, Jackson의 JSON 변환 같은 프레임워크들이 내부에서 사용합니다. 다만 일반 호출보다 느리고 정보 은닉을 깨뜨리므로 일반 앱 코드에서는 신중히 씁니다.",
       },
     ],
     related: ["프록시 방식", "@Transactional 동작 원리", "클래스 로더"],

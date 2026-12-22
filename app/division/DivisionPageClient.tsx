@@ -9,6 +9,7 @@ import { PatchPanel } from "@/components/division/PatchPanel";
 import { PresetPanel } from "@/components/division/PresetPanel";
 import { ResultsPanel, type ResultTab } from "@/components/division/ResultPanel";
 import { SpecializationEditor } from "@/components/division/SpecializationEditor";
+import { TargetLootPanel } from "@/components/division/TargetLootPanel";
 import { WeaponEditor } from "@/components/division/WeaponEditor";
 import { BASE_CHD, GEAR_SLOTS, type GearSlotId } from "@/data/division-gear";
 import type { BuildPreset } from "@/data/division-presets";
@@ -42,7 +43,7 @@ import {
 type MobileView = "loadout" | "results";
 
 /**
- * /division 페이지. 맨 위 탭으로 시뮬레이터, 장비 목록, 최신 패치 노트를 오간다.
+ * /division 페이지. 맨 위 탭으로 시뮬레이터, 장비 목록, 타겟정보, 최신 패치 노트를 오간다.
  * 시뮬레이터: 위에 빌드 바, 왼쪽 장비 패널, 오른쪽 결과(DPS·스탯·세트·비교) 탭
  */
 export function DivisionPageClient() {
@@ -51,7 +52,7 @@ export function DivisionPageClient() {
   const [saved, setSaved] = useState<SavedBuild[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [tab, setTab] = useState<ResultTab>("offense");
-  const [page, setPage] = useState<"simulator" | "catalog" | "patch">("simulator");
+  const [page, setPage] = useState<"simulator" | "catalog" | "target" | "patch">("simulator");
   const [mobileView, setMobileView] = useState<MobileView>("loadout");
   const [editingSlot, setEditingSlot] = useState<GearSlotId | null>(null);
   const [editingWeapon, setEditingWeapon] = useState<WeaponSlotId | null>(null);
@@ -164,6 +165,7 @@ export function DivisionPageClient() {
             [
               ["simulator", "시뮬레이터"],
               ["catalog", "장비"],
+              ["target", "타겟정보"],
               ["patch", "패치"],
             ] as const
           ).map(([id, label]) => (
@@ -184,6 +186,8 @@ export function DivisionPageClient() {
 
       {page === "patch" ? (
         <PatchPanel />
+      ) : page === "target" ? (
+        <TargetLootPanel />
       ) : page === "catalog" ? (
         <CatalogPanel />
       ) : (
